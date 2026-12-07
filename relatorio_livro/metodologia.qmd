@@ -1,0 +1,119 @@
+# Metodologia {#sec-metodologia}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+```
+
+## Fonte de dados {#sec-fonte}
+
+### Registro Hospitalar de Câncer de São Paulo (RHC/FOSP)
+
+Os dados de pacientes foram obtidos do Registro Hospitalar de Câncer (RHC) consolidado pela Fundação Oncocentro de São Paulo (FOSP) [@fosp_rhc], que reúne os casos atendidos em hospitais habilitados em oncologia no estado de São Paulo e em outros hospitais participantes. O RHC registra, para cada caso analítico, dados de identificação, sociodemográficos, do tumor (topografia, morfologia, estadiamento), do tratamento e do seguimento --- incluindo a data da última informação e a situação vital do paciente nessa data. A base utilizada foi a versão de abril de 2026, com casos diagnosticados entre 2000 e 2025.
+
+### Tábuas de mortalidade (IBGE)
+
+A mortalidade esperada da população geral foi obtida das Tábuas Completas de Mortalidade do IBGE para o Brasil [@ibge_tabuas], por sexo e idade simples, para os anos de `r r$periodo_tabuas[1]` a `r r$periodo_tabuas[2]`.
+
+### Referências internacionais
+
+- **Estados Unidos --- SEER** [@seer_explorer]: sobrevida relativa em 5 anos de casos diagnosticados de 2016 a 2022 nos 21 registros do programa *Surveillance, Epidemiology, and End Results* (SEER 21, submissão de novembro de 2025), todas as idades e estádios, por sexo, obtida no SEER\*Explorer.
+- **Países nórdicos --- Nordcan 2.0** [@engholm2010nordcan; @nordcan_web]: sobrevida líquida (Pohar-Perme) em 5 anos padronizada por idade (ICSS) para casos diagnosticados de 2015 a 2019 na Dinamarca, Finlândia, Islândia, Noruega e Suécia, por sexo.
+
+## Delineamento e população {#sec-delineamento}
+
+Estudo de **coorte retrospectiva** de base hospitalar. Foram incluídos casos analíticos de câncer de mama (C50), colo do útero (C53), próstata (C61), colorretal (C18-C20) e pulmão (C34) diagnosticados entre **1º de janeiro de 2015 e 31 de dezembro de 2019**. Esse período garante a todos os pacientes um potencial de seguimento de pelo menos cinco anos até a data de extração da base, e corresponde ao período usado pelo Nordcan.
+
+O **tempo de sobrevida** foi definido como o intervalo entre a data do diagnóstico e a data da última informação. A situação vital na última informação foi classificada em: vivo com câncer, vivo sem outra especificação, óbito por câncer e óbito por outras causas.
+
+O **setor de atendimento** foi definido pela categoria de atendimento ao diagnóstico registrada no RHC: **Público** (SUS) ou **Privado** (convênio/saúde suplementar e particular).
+
+### Critérios de exclusão
+
+Foram excluídos sucessivamente: casos de câncer de próstata em mulheres e de colo do útero em homens (inconsistências); pacientes com menos de 15 ou 90 anos ou mais; casos sem estádio clínico definido (estádio X --- não avaliado --- ou Y --- não se aplica --- e sem informação); e casos com situação vital ou datas inválidas. Para a **sobrevida líquida**, foram também excluídos os tumores *in situ* (estádio 0), por não serem comparáveis às estatísticas internacionais, que se referem a tumores invasivos, e os casos de câncer de próstata em homens de 80 anos ou mais, faixa em que o diagnóstico é fortemente influenciado por práticas de rastreamento e a estimativa é instável. A @tbl-fluxo apresenta o fluxo de seleção.
+
+```{r}
+#| label: tbl-fluxo
+#| tbl-cap: "Fluxo de seleção dos casos."
+r$fluxo |>
+  mutate(n = num(n), excluidos = if_else(is.na(excluidos), "", num(excluidos))) |>
+  gt() |>
+  cols_label(etapa = "Etapa", n = "Casos restantes", excluidos = "Excluídos na etapa") |>
+  cols_align("right", c(n, excluidos)) |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+A coorte **descritiva** (penúltima etapa antes da exclusão do estádio 0) foi usada nas análises sociodemográficas, de estadiamento e de Kaplan-Meier; a coorte da **sobrevida líquida** (última etapa) foi usada nas estimativas de Pohar-Perme e na comparação internacional.
+
+## Sobrevida líquida {#sec-met-ns}
+
+A sobrevida líquida em 5 anos foi estimada pelo estimador não-paramétrico de **Pohar-Perme** [@perme2012], conforme descrito na @sec-conceito-ns, em intervalos mensais de seguimento (de 0 a 5 anos, em passos de 1/12 de ano). Os óbitos por qualquer causa foram considerados eventos; pacientes vivos na última informação foram censurados nessa data.
+
+As estimativas foram **padronizadas por idade** pelo método direto, usando os pesos do *International Cancer Survival Standard* [@corazziari2004icss]:
+
+- **ICSS 1** para mama, colorretal e pulmão (cânceres cuja incidência aumenta com a idade);
+- **ICSS 2** para colo do útero (incidência mais uniforme entre as idades);
+- um **esquema adaptado** para próstata, com faixas deslocadas para idades mais altas (\<55, 55-64, 65-74, 75-84, 85+), coerente com a exclusão de homens com 80 anos ou mais e com a distribuição etária desse câncer.
+
+As faixas etárias usadas para mama, colorretal, pulmão e colo do útero foram \<45, 45-54, 55-64, 65-74 e 75+ anos. A @tbl-pesos apresenta os pesos.
+
+```{r}
+#| label: tbl-pesos
+#| tbl-cap: "Pesos de padronização por idade (proporção da população-padrão em cada faixa)."
+r$pesos_icss |>
+  mutate(faixa = as.character(rotulo_faixa(faixa)),
+         pos = row_number(), .by = esquema) |>
+  mutate(p = pct(p, 1)) |>
+  select(esquema, pos, faixa, p) |>
+  mutate(txt = paste0(faixa, ": ", p)) |>
+  select(esquema, pos, txt) |>
+  pivot_wider(names_from = pos, values_from = txt) |>
+  gt() |>
+  cols_label(esquema = "Esquema", `1` = "Faixa 1", `2` = "Faixa 2", `3` = "Faixa 3",
+             `4` = "Faixa 4", `5` = "Faixa 5") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+Os intervalos de confiança de 95% foram obtidos pelo método padrão do pacote `popEpi`, com transformação log(-log) da variância da sobrevida [@popepi].
+
+## Mortalidade populacional esperada {#sec-met-mortalidade}
+
+A mortalidade esperada de cada paciente foi atribuída de acordo com **sexo, idade atingida e ano calendário** ao longo do seguimento, a partir das tábuas do IBGE. Usou-se a **taxa central de mortalidade** $m_x = d_x/L_x$ como *hazard* populacional anual, inclusive na faixa etária aberta de 80 anos ou mais, na qual a probabilidade de morte $q_x$ vale 1 por construção da tábua e não representa uma taxa anual.
+
+Como as tábuas disponíveis cobrem `r r$periodo_tabuas[1]` a `r r$periodo_tabuas[2]`, e o seguimento dos pacientes se estende de 2015 a `r format(r$periodo_seg[2], "%Y")`, os anos sem tábua publicada utilizaram as taxas do ano mais próximo disponível. O impacto dessa aproximação foi avaliado em análise de sensibilidade, com extensão explícita das tábuas (2015-2016 com as taxas de 2017; 2021 em diante com as de 2020) (@sec-anexo-sens).
+
+O acompanhamento das idades e do tempo calendário durante o seguimento foi feito pela representação de **diagrama de Lexis**, com três escalas de tempo simultâneas: tempo desde o diagnóstico, idade atingida e período calendário [@epi_package].
+
+## Estimador não-paramétrico {#sec-met-km}
+
+Para descrever a sobrevida observada, foram usadas as estimativas de **Kaplan-Meier** para:
+
+- **sobrevida global**: evento = óbito por qualquer causa;
+- **sobrevida câncer-específica**: evento = óbito por câncer, com óbitos por outras causas censurados.
+
+As curvas foram comparadas pelo teste de *log-rank*. A sobrevida em 5 anos (60 meses) foi extraída das curvas, com intervalos de confiança de 95% [@survival_package]. Essas medidas não são padronizadas por idade e foram estimadas para todos os estádios (0-IV) e excluindo o estádio 0 (I-IV), bem como por estádio.
+
+A sobrevida líquida também foi estimada de forma **não padronizada por idade** para cada combinação de setor, câncer e estádio, como análise exploratória do papel do estadiamento na diferença entre os setores.
+
+## Comparações {#sec-met-comparacoes}
+
+- **SUS *vs.* setor privado**: as sobrevidas líquidas padronizadas em 5 anos e seus IC 95% foram comparadas para cada câncer e, quando aplicável, para cada sexo. A ausência de sobreposição dos intervalos de confiança foi interpretada como evidência de diferença. As distribuições de características sociodemográficas e de estádio foram comparadas pelo teste qui-quadrado de Pearson (variáveis categóricas) e de Wilcoxon (idade). Dado o grande tamanho da amostra, a relevância das diferenças foi avaliada principalmente por sua magnitude, e não pelo valor-p.
+- **Brasil *vs.* países de alta renda**: as sobrevidas líquidas padronizadas do SUS e do setor privado, por sexo, foram apresentadas lado a lado com as estimativas publicadas do Nordcan e do SEER (@tbl-fontes-intl). Não foram realizados testes formais, dado que as estimativas internacionais vêm de fontes, períodos e métodos parcialmente distintos.
+
+```{r}
+#| label: tbl-fontes-intl
+#| tbl-cap: "Características das fontes de dados usadas na comparação internacional."
+tribble(
+  ~Fonte, ~Abrangência, ~`Período de diagnóstico`, ~Medida, ~`Padronização`,
+  "RHC/FOSP (Brasil)", "Hospitais oncológicos do estado de São Paulo (base hospitalar)", "2015-2019", "Sobrevida líquida (Pohar-Perme)", "ICSS",
+  "Nordcan 2.0", "Registros nacionais de base populacional da Dinamarca, Finlândia, Islândia, Noruega e Suécia", "2015-2019", "Sobrevida líquida (Pohar-Perme)", "ICSS",
+  "SEER 21 (EUA)", "21 registros de base populacional", "2016-2022", "Sobrevida relativa (tábuas por nível socioeconômico)", "Não padronizada (todas as idades)"
+) |>
+  gt() |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+## Software {#sec-software}
+
+As análises foram realizadas no `r r$versao_r` [@rcore], com os pacotes `popEpi` (versão `r r$versao_popepi`) para a sobrevida líquida [@popepi], `Epi` para a estrutura de Lexis [@epi_package], `survival` para Kaplan-Meier e *log-rank* [@survival_package], `tidyverse` para manipulação de dados e gráficos, e `gt`/`gtsummary` para tabelas. Este relatório foi produzido com Quarto, de forma integralmente reprodutível a partir dos scripts listados no @sec-anexo-scripts.

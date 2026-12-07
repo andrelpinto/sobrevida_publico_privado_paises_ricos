@@ -1,0 +1,133 @@
+# Conceitos importantes {#sec-conceitos}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+```
+
+A sobrevida é o indicador mais utilizado para avaliar o desempenho dos serviços de saúde no cuidado oncológico, porque sintetiza, em um único número, o efeito combinado do momento do diagnóstico e da efetividade do tratamento [@allemani2018concord3]. Há, porém, diferentes formas de medi-la, e a escolha da medida é decisiva quando se comparam populações com perfis de idade, sexo e mortalidade geral diferentes --- como os pacientes do SUS e do setor privado, ou o Brasil e os países de alta renda.
+
+## Medidas de sobrevida
+
+A @tbl-medidas resume as principais medidas usadas neste relatório.
+
+```{r}
+#| label: tbl-medidas
+#| tbl-cap: "Medidas de sobrevida utilizadas neste relatório."
+tibble(
+  Medida = c("Sobrevida global (bruta)",
+             "Sobrevida câncer-específica",
+             "Sobrevida relativa",
+             "Sobrevida líquida (net survival)"),
+  `O que mede` = c(
+    "Probabilidade de estar vivo após t anos, considerando óbitos por qualquer causa.",
+    "Probabilidade de não morrer pelo câncer até t anos, tratando óbitos por outras causas como censura.",
+    "Razão entre a sobrevida observada dos pacientes e a sobrevida esperada de pessoas da população geral com mesma idade, sexo e ano.",
+    "Probabilidade de sobreviver ao câncer até t anos em um cenário hipotético em que o câncer fosse a única causa possível de morte."
+  ),
+  `Dado necessário` = c(
+    "Data do diagnóstico, data do último contato e situação vital.",
+    "Além do anterior, a causa do óbito.",
+    "Situação vital e tábua de mortalidade da população geral.",
+    "Situação vital e tábua de mortalidade da população geral."
+  ),
+  `Limitação principal` = c(
+    "Mistura a mortalidade pelo câncer com a mortalidade por outras causas, que depende da idade e do perfil da população.",
+    "Depende da qualidade da informação sobre a causa do óbito, frequentemente imprecisa em registros.",
+    "Estimadores clássicos (Ederer II) são viesados quando o risco de morte pelo câncer varia com a idade.",
+    "É uma quantidade hipotética; depende de a tábua de mortalidade representar bem a mortalidade dos pacientes por outras causas."
+  )
+) |>
+  gt() |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold") |>
+  cols_width(Medida ~ px(150))
+```
+
+## Sobrevida líquida (*net survival*) {#sec-conceito-ns}
+
+A **sobrevida líquida** é a probabilidade de um paciente sobreviver ao seu câncer até um determinado tempo após o diagnóstico, no cenário hipotético em que o câncer fosse a única causa possível de morte [@perme2012; @pohar2016controversies]. Em outras palavras, ela remove da sobrevida observada a parcela de mortes que ocorreria de qualquer forma, por outras causas, mesmo que o paciente não tivesse câncer.
+
+Essa medida é obtida sem precisar conhecer a causa do óbito. A ideia central é decompor a força de mortalidade (ou *hazard*) observada nos pacientes em duas parcelas:
+
+$$
+\lambda_{\text{observada}}(t) = \lambda_{\text{esperada}}(t) + \lambda_{\text{excesso}}(t)
+$$
+
+em que $\lambda_{\text{esperada}}$ é a mortalidade da população geral de mesma idade, sexo e ano calendário (obtida das tábuas de mortalidade) e $\lambda_{\text{excesso}}$ é a mortalidade adicional atribuível ao câncer. A sobrevida líquida é a função de sobrevivência correspondente apenas ao excesso:
+
+$$
+S_{\text{líquida}}(t) = \exp\left(-\int_0^t \lambda_{\text{excesso}}(u)\,du\right).
+$$
+
+Por que essa medida é a mais adequada para os objetivos deste relatório?
+
+- **Comparabilidade entre populações.** Pacientes do SUS e do setor privado diferem em idade, sexo e, possivelmente, em mortalidade por outras causas. A sobrevida global penaliza grupos mais velhos, porque inclui óbitos por outras causas; a sobrevida líquida isola o efeito do câncer.
+- **Independência da causa do óbito.** Registros hospitalares frequentemente têm informação imprecisa sobre a causa da morte. A sobrevida líquida usa apenas a situação vital (vivo/morto).
+- **Padrão internacional.** É a métrica adotada pelo programa CONCORD [@allemani2018concord3], pelo Nordcan [@engholm2010nordcan] e por registros europeus, o que permite comparar o Brasil a outros países.
+
+::: {.callout-note}
+## Como interpretar
+Uma sobrevida líquida em 5 anos de 80% para câncer de mama significa que, se o câncer de mama fosse a única causa de morte possível, 80% das pacientes estariam vivas 5 anos após o diagnóstico. Equivalentemente, cerca de 20% morreriam *por causa* do câncer nesse período.
+:::
+
+### Estimação: o estimador de Pohar-Perme
+
+O estimador clássico de sobrevida relativa (Ederer II) é viesado como estimador da sobrevida líquida, porque pacientes mais velhos --- que têm maior mortalidade por outras causas --- saem precocemente da coorte e, por isso, ficam sub-representados ao longo do seguimento [@perme2012; @rutherford2012comparison]. O estimador proposto por **Pohar Perme, Stare e Estève (2012)** corrige esse problema ponderando cada paciente, em cada instante, pelo inverso da sua probabilidade esperada de sobrevivência na população geral. Assim, um paciente de 85 anos que ainda está vivo "representa" também os pacientes de mesma idade que teriam morrido por outras causas. Esse estimador é consistente para a sobrevida líquida sob a hipótese de que a mortalidade por outras causas dos pacientes é bem descrita pela tábua de mortalidade [@pohar2016controversies].
+
+### Padronização por idade
+
+Como a sobrevida ao câncer costuma diminuir com a idade, grupos com estruturas etárias diferentes não são diretamente comparáveis. A **padronização por idade** calcula a sobrevida líquida em cada faixa etária e faz uma média ponderada usando pesos fixos de uma população-padrão. Neste relatório, utilizam-se os pesos do *International Cancer Survival Standard* (ICSS) [@corazziari2004icss], os mesmos usados pelo CONCORD e pelo Nordcan. O resultado responde à pergunta: *qual seria a sobrevida líquida de cada grupo se ambos tivessem a mesma distribuição etária de pacientes?*
+
+## Tábuas de mortalidade {#sec-conceito-tabuas}
+
+A **tábua de mortalidade** (ou tábua de vida) descreve, para uma população em um determinado ano, a probabilidade de morte em cada idade. No Brasil, as Tábuas Completas de Mortalidade são publicadas anualmente pelo IBGE, por sexo e idade simples de 0 a 80 anos ou mais [@ibge_tabuas].
+
+As principais colunas de uma tábua completa são:
+
+- $q_x$: probabilidade de morte entre as idades exatas $x$ e $x+1$;
+- $l_x$: número de sobreviventes à idade exata $x$ (de uma coorte hipotética de 100.000 nascidos vivos);
+- $d_x$: número de óbitos entre $x$ e $x+1$;
+- $L_x$: número de pessoas-ano vividas entre $x$ e $x+1$;
+- $e_x$: expectativa de vida à idade $x$.
+
+Para a sobrevida líquida, a quantidade de interesse é a **taxa central de mortalidade** $m_x = d_x / L_x$, que é a estimativa do *hazard* populacional usado como $\lambda_{\text{esperada}}$. O uso de $m_x$ (e não de $q_x$) é especialmente importante na faixa etária aberta (80 anos ou mais): nela, $q_x = 1$ por construção da tábua (todos morrem em algum momento), o que não corresponde a uma taxa anual de mortalidade utilizável.
+
+```{r}
+#| label: fig-tabuas
+#| fig-cap: "Taxa central de mortalidade por idade e sexo, Brasil (IBGE). Escala logarítmica."
+#| fig-width: 9
+#| fig-height: 4.5
+r$tabuas |>
+  filter(idade >= 15) |>
+  ggplot(aes(idade, mx_central, colour = factor(ano))) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~sexo) +
+  scale_y_log10(labels = scales::label_number(decimal.mark = ",", big.mark = ".")) +
+  scale_colour_viridis_d(end = 0.85) +
+  labs(x = "Idade (anos)", y = expression(m[x] ~ "(escala log)"), colour = "Ano da tábua") +
+  tema_relatorio() +
+  theme(panel.grid.major.y = element_line(colour = "grey90"))
+```
+
+```{r}
+#| label: tbl-tabuas
+#| tbl-cap: "Taxa central de mortalidade anual (por 1.000) em idades selecionadas e expectativa de vida ao nascer, Brasil, por sexo e ano da tábua."
+r$tabuas |>
+  filter(idade %in% c(0, 40, 60, 70, 80)) |>
+  mutate(valor = if_else(idade == 0, dec(ex, 1), dec(1000 * mx_central, 1)),
+         col = if_else(idade == 0, "e0 (anos)", paste0("m(", idade, if_else(idade == 80, "+", ""), ")"))) |>
+  select(sexo, ano, col, valor) |>
+  pivot_wider(names_from = col, values_from = valor) |>
+  arrange(sexo, ano) |>
+  gt(groupname_col = "sexo") |>
+  cols_label(ano = "Ano") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+A @fig-tabuas mostra o padrão esperado: a mortalidade cresce de forma aproximadamente exponencial a partir dos 30 anos e é sistematicamente maior entre os homens. Como a mortalidade esperada de um paciente de 80 anos é dezenas de vezes maior do que a de um paciente de 40 anos, ignorar a mortalidade por outras causas (como faz a sobrevida global) distorce as comparações entre grupos com idades diferentes.
+
+::: {.callout-important}
+## Hipótese fundamental
+A sobrevida líquida assume que a mortalidade por outras causas dos pacientes com câncer é igual à da população geral de mesma idade, sexo e ano. Se um grupo de pacientes tiver mortalidade geral diferente da média da população --- por exemplo, pacientes de maior nível socioeconômico, que vivem mais --- a sobrevida líquida desse grupo será **superestimada**. Essa questão é retomada no @sec-limitacoes.
+:::

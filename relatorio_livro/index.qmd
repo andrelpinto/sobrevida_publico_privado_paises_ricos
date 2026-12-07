@@ -1,0 +1,104 @@
+# Sumário executivo {.unnumbered}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+
+n_desc  <- nrow(r$desc)
+n_grupo <- r$desc |> count(grupo)
+n_pub   <- n_grupo$n[n_grupo$grupo == "Público"]
+n_pri   <- n_grupo$n[n_grupo$grupo == "Privado"]
+n_ns    <- tail(r$fluxo$n, 1)
+
+ns <- r$ns_5anos |> mutate(across(c(grupo, cancer), as.character))
+
+dif <- ns |>
+  select(grupo, cancer, est) |>
+  pivot_wider(names_from = grupo, values_from = est) |>
+  mutate(dif = Privado - Público)
+
+precoce <- r$desc |>
+  filter(estadio != "0") |>
+  group_by(grupo, cancer) |>
+  summarise(p = mean(estadio %in% c("I", "II")), .groups = "drop") |>
+  mutate(across(c(grupo, cancer), as.character))
+
+esc_sup <- r$desc |>
+  group_by(grupo) |>
+  summarise(p = mean(escolaridade == "Superior"), .groups = "drop") |>
+  mutate(grupo = as.character(grupo))
+
+p_ <- function(tab, g, c) pct(val(tab, grupo == g, cancer == c, col = "p"), 0)
+
+intl_ricos <- r$internacional |>
+  filter(!str_detect(as.character(pais), "Brasil")) |>
+  group_by(cancer) |>
+  summarise(min = min(est), max = max(est), .groups = "drop") |>
+  mutate(cancer = as.character(cancer))
+
+# distância (p.p.) entre cada país rico e o SUS, mesmo câncer e sexo
+gap_sus <- r$internacional |>
+  filter(!str_detect(as.character(pais), "Brasil")) |>
+  inner_join(
+    r$internacional |> filter(pais == "Brasil - Público") |> select(cancer, sexo, est_sus = est),
+    by = c("cancer", "sexo")
+  ) |>
+  filter(cancer != "Próstata") |>
+  mutate(gap = est - est_sus)
+```
+
+Este relatório compara a sobrevida de pacientes com os cinco cânceres de maior relevância epidemiológica no Brasil (mama, colo do útero, próstata, colorretal e pulmão) atendidos pelo **Sistema Único de Saúde (SUS)** e pela **saúde suplementar/particular**, e situa esses resultados frente aos de **países de alta renda** (Estados Unidos e países nórdicos). A base de dados é o Registro Hospitalar de Câncer (RHC) do estado de São Paulo, consolidado pela Fundação Oncocentro de São Paulo (FOSP), com casos diagnosticados entre 2015 e 2019 e seguimento até `r format(r$periodo_seg[2], "%Y")`.
+
+A métrica principal é a **sobrevida líquida em 5 anos padronizada por idade**, estimada pelo método de Pohar-Perme --- a mesma métrica usada pelo programa internacional CONCORD e pelo Nordcan, o que torna as comparações entre populações com expectativas de vida e estruturas etárias diferentes mais justas.
+
+## Principais achados {.unnumbered}
+
+1. **Perfil dos pacientes.** Foram analisados `r num(n_desc)` casos (`r num(n_pub)` no SUS e `r num(n_pri)` no setor privado). Os pacientes do setor privado têm escolaridade muito mais alta (ensino superior: `r pct(val(esc_sup, grupo == "Privado", col = "p"), 0)` *vs.* `r pct(val(esc_sup, grupo == "Público", col = "p"), 0)` no SUS), indicando perfis socioeconômicos distintos.
+
+2. **Diagnóstico mais precoce no setor privado.** A proporção de casos diagnosticados nos estádios I-II é consistentemente maior no setor privado: mama `r p_(precoce, "Privado", "Mama")` *vs.* `r p_(precoce, "Público", "Mama")`; colo do útero `r p_(precoce, "Privado", "Colo do útero")` *vs.* `r p_(precoce, "Público", "Colo do útero")`; colorretal `r p_(precoce, "Privado", "Colorretal")` *vs.* `r p_(precoce, "Público", "Colorretal")`; pulmão `r p_(precoce, "Privado", "Pulmão")` *vs.* `r p_(precoce, "Público", "Pulmão")`.
+
+3. **Sobrevida líquida maior no setor privado para todos os cânceres.** A diferença em 5 anos variou de `r dec(100 * min(dif$dif))` a `r dec(100 * max(dif$dif))` pontos percentuais (p.p.), com intervalos de confiança que não se sobrepõem em nenhum dos cinco cânceres (@tbl-sumario).
+
+4. **A diferença persiste dentro de cada estádio.** Em análise exploratória por estádio, a sobrevida do setor privado permanece superior à do SUS, sugerindo que, além do diagnóstico mais tardio, fatores ligados ao acesso e à qualidade do tratamento e às condições socioeconômicas dos pacientes contribuem para a desigualdade.
+
+5. **Comparação internacional.** A sobrevida dos pacientes do SUS está **abaixo** da observada em todos os países de alta renda analisados para mama, colo do útero, colorretal e pulmão, com distâncias de `r dec(100 * min(gap_sus$gap), 0)` a `r dec(100 * max(gap_sus$gap), 0)` p.p.; na próstata, aproxima-se do limite inferior dos países nórdicos. A do setor privado é **semelhante ou superior** à desses países (no colo do útero, próxima ao limite inferior) --- resultado que deve ser interpretado com cautela, pois a mortalidade esperada foi obtida da população geral brasileira e tende a superestimar a sobrevida líquida de pacientes de maior nível socioeconômico (ver [Limitações](limitacoes.qmd)).
+
+```{r}
+#| label: tbl-sumario
+#| tbl-cap: "Sobrevida líquida em 5 anos padronizada por idade (IC 95%): SUS, setor privado e faixa observada nos países de alta renda."
+ns |>
+  mutate(txt = pct_ic(est, lo, hi)) |>
+  select(cancer, grupo, txt) |>
+  pivot_wider(names_from = grupo, values_from = txt) |>
+  left_join(dif |> select(cancer, dif), by = "cancer") |>
+  left_join(intl_ricos, by = "cancer") |>
+  mutate(
+    cancer = factor(cancer, levels = ordem_cancer),
+    dif = paste0("+", dec(100 * dif), " p.p."),
+    ricos = paste0(dec(100 * min), "% – ", dec(100 * max), "%")
+  ) |>
+  arrange(cancer) |>
+  select(cancer, Público, Privado, dif, ricos) |>
+  gt() |>
+  cols_label(
+    cancer = "Câncer",
+    Público = "SUS",
+    Privado = "Privado",
+    dif = "Diferença (Privado − SUS)",
+    ricos = "Países de alta renda¹"
+  ) |>
+  tab_footnote("¹ Menor e maior valor entre EUA (SEER), Dinamarca, Finlândia, Noruega, Suécia e Islândia (Nordcan), considerando os dois sexos quando aplicável.") |>
+  tab_options(table.font.size = px(13), column_labels.font.weight = "bold")
+```
+
+## Mensagens para a gestão {.unnumbered}
+
+- A desigualdade de sobrevida entre SUS e setor privado é **grande e consistente**, e se manifesta tanto no momento do diagnóstico (estádio) quanto no desfecho dentro de cada estádio.
+- Os maiores ganhos potenciais estão nos cânceres em que o rastreamento e o diagnóstico precoce têm efeito comprovado (**mama, colo do útero e colorretal**), nos quais o SUS concentra uma fração muito maior de casos avançados.
+- O setor privado de São Paulo alcança resultados comparáveis aos de sistemas de saúde de alta renda, o que mostra que esse patamar é **atingível no contexto brasileiro**; o desafio é estendê-lo à população atendida pelo SUS, que corresponde a cerca de `r pct(n_pub / n_desc, 0)` dos casos.
+- Os resultados se referem a hospitais que notificam ao RHC de São Paulo e **não representam necessariamente o país** como um todo.
+
+## Como ler este relatório {.unnumbered}
+
+O @sec-conceitos apresenta os conceitos de sobrevida líquida e tábuas de mortalidade. O @sec-objetivo define os objetivos e o @sec-metodologia detalha fontes, critérios de seleção e métodos estatísticos. Os resultados estão divididos em duas partes: a comparação entre SUS e setor privado (@sec-resultados-brasil) e a comparação com países de alta renda (@sec-resultados-paises). O @sec-limitacoes discute as limitações, e o [Anexo](anexo.qmd) reúne curvas, tabelas complementares e análises de sensibilidade.

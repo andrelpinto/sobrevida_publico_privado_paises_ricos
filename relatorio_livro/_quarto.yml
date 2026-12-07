@@ -1,0 +1,71 @@
+project:
+  type: book
+  output-dir: _book
+  pre-render: R/00_preparar_dados.R
+
+book:
+  title: "Sobrevida por câncer no Brasil e em países de alta renda"
+  subtitle: "Comparação entre os setores público e privado e referências internacionais"
+  author:
+    - Nelson Teich
+    - André Pinto
+  date: today
+  date-format: "DD/MM/YYYY"
+  chapters:
+    - index.qmd
+    - conceitos.qmd
+    - objetivo.qmd
+    - metodologia.qmd
+    - part: "Resultados"
+      chapters:
+        - resultados-brasil.qmd
+        - resultados-paises.qmd
+    - limitacoes.qmd
+    - referencias.qmd
+  appendices:
+    - anexo.qmd
+
+bibliography: referencias.bib
+csl: vancouver.csl
+lang: pt-BR
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: auto
+
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+    dpi: 200
+    fig.align: "center"
+
+format:
+  html:
+    theme: cosmo
+    number-sections: true
+    toc-depth: 3
+    fig-cap-location: top
+    tbl-cap-location: top
+    code-tools: false
+  docx:
+    number-sections: true
+    toc: true
+    fig-cap-location: top
+    tbl-cap-location: top
+  # PDF desativado: o TeX Live local (2021) é antigo demais.
+  # Para reativar: rode `quarto install tinytex` e descomente o bloco abaixo.
+  # pdf:
+  #   documentclass: scrreprt
+  #   papersize: a4
+  #   number-sections: true
+  #   toc-depth: 3
+  #   fig-cap-location: top
+  #   tbl-cap-location: top
+  #   geometry:
+  #     - margin=2.5cm
+  #   include-in-header:
+  #     text: |
+  #       \usepackage{float}
+  #       \floatplacement{table}{H}

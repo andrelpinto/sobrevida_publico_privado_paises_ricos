@@ -1,0 +1,31 @@
+# Objetivo da análise {#sec-objetivo}
+
+## Objetivo geral
+
+Comparar a sobrevida em 5 anos de pacientes com câncer atendidos pelo Sistema Único de Saúde (SUS) e pelo setor privado (saúde suplementar e particular) no estado de São Paulo, e situar esses resultados frente aos observados em países de alta renda.
+
+## Objetivos específicos
+
+1. Descrever o perfil sociodemográfico (sexo, idade e escolaridade) dos pacientes atendidos pelo SUS e pelo setor privado.
+2. Comparar a distribuição do estádio clínico ao diagnóstico entre os dois setores, para cada tipo de câncer, como indicador de acesso ao diagnóstico precoce.
+3. Estimar a sobrevida global e a sobrevida câncer-específica em 5 anos (Kaplan-Meier) por setor de atendimento e tipo de câncer.
+4. Estimar a sobrevida líquida em 5 anos padronizada por idade (Pohar-Perme, pesos ICSS) por setor de atendimento, tipo de câncer e sexo.
+5. Comparar a sobrevida líquida dos dois setores com a de países de alta renda: Estados Unidos (SEER) e países nórdicos --- Dinamarca, Finlândia, Islândia, Noruega e Suécia (Nordcan).
+
+## Cânceres analisados
+
+Foram selecionados cinco cânceres de grande relevância em saúde pública no Brasil [@inca2022estimativa], que juntos respondem por grande parte da carga de câncer no país e para os quais existem estratégias reconhecidas de rastreamento, diagnóstico precoce e tratamento:
+
+| Câncer | Códigos CID-O-3 (topografia) | Sexo incluído |
+|---|---|---|
+| Mama | C50 | Ambos (comparação internacional: feminino) |
+| Colo do útero | C53 | Feminino |
+| Próstata | C61 | Masculino |
+| Colorretal | C18, C19, C20 | Ambos |
+| Pulmão | C34 | Ambos |
+
+: Cânceres incluídos na análise. {#tbl-canceres}
+
+## Pergunta central
+
+> Pacientes com câncer atendidos pelo SUS e pelo setor privado têm a mesma chance de sobreviver à doença? E quão distantes estão esses resultados dos alcançados por sistemas de saúde de países de alta renda?

@@ -1,0 +1,11 @@
+# dados derivados do RHC (nível individual) - não versionar
+dados/
+# saídas geradas
+_book/
+_freeze/
+/.quarto/
+*_files/
+index.tex
+index.log
+
+**/*.quarto_ipynb

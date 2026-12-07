@@ -1,0 +1,414 @@
+# Brasil: público e privado {#sec-resultados-brasil}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+d <- r$desc
+
+n_tot <- nrow(d)
+n_g   <- d |> count(grupo) |> mutate(grupo = as.character(grupo))
+n_     <- function(g) val(n_g, grupo == g, col = "n")
+
+# resumos sociodemográficos
+socio <- d |>
+  group_by(grupo) |>
+  summarise(
+    idade_med = median(idade),
+    idade_q1 = quantile(idade, .25), idade_q3 = quantile(idade, .75),
+    fem = mean(sexo == "Feminino"),
+    sup = mean(escolaridade == "Superior"),
+    medio = mean(escolaridade == "Ensino médio"),
+    baixa = mean(escolaridade %in% c("Analfabeto", "Fundamental incompleto")),
+    sem_inf = mean(escolaridade == "Sem informação"),
+    idoso = mean(idade >= 70),
+    .groups = "drop"
+  ) |>
+  mutate(grupo = as.character(grupo))
+s_ <- function(g, v, dig = 1) pct(val(socio, grupo == g, col = v), dig)
+
+# estadiamento (excluindo estádio 0)
+est <- d |>
+  filter(estadio != "0") |>
+  group_by(grupo, cancer) |>
+  summarise(precoce = mean(estadio %in% c("I", "II")),
+            iv = mean(estadio == "IV"), .groups = "drop") |>
+  mutate(across(c(grupo, cancer), as.character))
+e_ <- function(g, c, v = "precoce") pct(val(est, grupo == g, cancer == c, col = v), 0)
+
+# estádio 0 (in situ) entre todos os estadiados
+est0 <- d |>
+  group_by(grupo, cancer) |>
+  summarise(p0 = mean(estadio == "0"), .groups = "drop") |>
+  mutate(across(c(grupo, cancer), as.character))
+
+# Kaplan-Meier
+km <- r$km_tab |> rename(est = surv, lo = lower, hi = upper)
+km_ <- function(desf, g, c, e = "I-IV") pct(val(km, desfecho == desf, grupo == g, cancer == c, estadios == e), 1)
+
+# Sobrevida líquida
+ns <- r$ns_5anos |> mutate(across(c(grupo, cancer), as.character))
+ns_ <- function(g, c) txt_ic(ns, grupo == g, cancer == c)
+dif_ns <- ns |>
+  select(grupo, cancer, est) |>
+  pivot_wider(names_from = grupo, values_from = est) |>
+  mutate(dif = Privado - Público)
+dd_ <- function(c) dec(100 * val(dif_ns, cancer == c, col = "dif"), 1)
+```
+
+Este capítulo compara os pacientes atendidos pelo SUS e pelo setor privado quanto ao perfil sociodemográfico, ao estádio ao diagnóstico e à sobrevida. Foram analisados **`r num(n_tot)` casos**, dos quais `r num(n_("Público"))` (`r pct(n_("Público") / n_tot, 1)`) atendidos pelo SUS e `r num(n_("Privado"))` (`r pct(n_("Privado") / n_tot, 1)`) pelo setor privado.
+
+## Dados sociodemográficos {#sec-socio}
+
+A @tbl-socio resume as características dos pacientes. A idade mediana foi semelhante nos dois grupos (`r dec(val(socio, grupo == "Público", col = "idade_med"), 0)` anos no SUS e `r dec(val(socio, grupo == "Privado", col = "idade_med"), 0)` no setor privado), assim como a proporção de mulheres (`r s_("Público", "fem")` e `r s_("Privado", "fem")`, respectivamente). A diferença mais marcante está na **escolaridade**: `r s_("Privado", "sup")` dos pacientes do setor privado tinham ensino superior, contra apenas `r s_("Público", "sup")` no SUS; no sentido oposto, `r s_("Público", "baixa")` dos pacientes do SUS eram analfabetos ou tinham ensino fundamental incompleto, contra `r s_("Privado", "baixa")` no setor privado. A escolaridade estava sem informação para `r s_("Público", "sem_inf")` dos pacientes do SUS e `r s_("Privado", "sem_inf")` do setor privado.
+
+A composição por tipo de câncer também difere: o câncer de mama corresponde a uma fração maior dos casos no setor privado, enquanto colo do útero, colorretal e pulmão têm peso relativo maior no SUS.
+
+```{r}
+#| label: tbl-socio
+#| tbl-cap: "Características sociodemográficas e clínicas dos pacientes por setor de atendimento (coorte descritiva, estádios 0-IV)."
+d |>
+  mutate(ano_diag = factor(ano_diag)) |>
+  select(grupo, idade, faixa_etaria, sexo, escolaridade, cancer, estadio, ano_diag) |>
+  tbl_summary(
+    by = grupo,
+    label = list(
+      idade ~ "Idade (anos)",
+      faixa_etaria ~ "Faixa etária",
+      sexo ~ "Sexo",
+      escolaridade ~ "Escolaridade",
+      cancer ~ "Tipo de câncer",
+      estadio ~ "Estádio clínico",
+      ano_diag ~ "Ano do diagnóstico"
+    ),
+    statistic = list(all_continuous() ~ "{median} ({p25}–{p75})",
+                     all_categorical() ~ "{n} ({p}%)"),
+    digits = list(all_categorical() ~ c(0, 1))
+  ) |>
+  add_overall(last = TRUE) |>
+  add_p(pvalue_fun = label_style_pvalue(digits = 3)) |>
+  modify_header(label ~ "**Característica**") |>
+  bold_labels() |>
+  as_gt() |>
+  tab_options(table.font.size = px(12))
+```
+
+```{r}
+#| include: false
+# função para os gráficos de barras espelhadas (SUS à esquerda, privado à direita)
+barras_espelho <- function(dados, var, rotulo_y = NULL, inverter = FALSE) {
+  tab <- dados |>
+    count(grupo, cat = {{ var }}) |>
+    group_by(grupo) |>
+    mutate(freq = 100 * n / sum(n)) |>
+    ungroup() |>
+    mutate(valor = if_else(grupo == "Público", -freq, freq))
+  if (inverter) tab$cat <- fct_rev(tab$cat)
+  lim <- max(tab$freq) * 1.25
+  ggplot(tab, aes(valor, cat, fill = grupo)) +
+    geom_col(width = 0.7) +
+    geom_text(aes(label = paste0(dec(freq, 1), "%"),
+                  hjust = if_else(valor < 0, 1.1, -0.1)), size = 3.3) +
+    geom_vline(xintercept = 0, linewidth = 0.6) +
+    scale_x_continuous(labels = function(x) paste0(abs(x), "%"), limits = c(-lim, lim)) +
+    scale_fill_manual(values = cores_grupo, breaks = ordem_grupo) +
+    labs(x = "Frequência relativa (%)", y = rotulo_y, fill = "Atendimento") +
+    tema_relatorio()
+}
+```
+
+```{r}
+#| label: fig-sexo
+#| fig-cap: "Distribuição por sexo e setor de atendimento."
+#| fig-width: 8
+#| fig-height: 2.8
+barras_espelho(d, sexo)
+```
+
+```{r}
+#| label: fig-faixa-etaria
+#| fig-cap: "Distribuição por faixa etária e setor de atendimento."
+#| fig-width: 9
+#| fig-height: 4.5
+barras_espelho(d, faixa_etaria, inverter = TRUE)
+```
+
+```{r}
+#| label: fig-escolaridade
+#| fig-cap: "Distribuição por escolaridade e setor de atendimento."
+#| fig-width: 9
+#| fig-height: 4.5
+barras_espelho(d, escolaridade, inverter = TRUE)
+```
+
+## Dados clínicos {#sec-clinicos}
+
+### Estádio ao diagnóstico {#sec-estadio}
+
+O estádio clínico ao diagnóstico é o principal determinante do prognóstico e um indicador direto do acesso ao diagnóstico precoce. A @fig-estadio e a @tbl-estadio mostram que, para **todos os cinco cânceres**, os pacientes do setor privado são diagnosticados em estádios mais iniciais. Considerando apenas os tumores invasivos (estádios I-IV), a proporção de casos em estádio I ou II foi:
+
+- **Mama**: `r e_("Privado", "Mama")` no setor privado *vs.* `r e_("Público", "Mama")` no SUS; estádio IV em `r e_("Privado", "Mama", "iv")` *vs.* `r e_("Público", "Mama", "iv")`.
+- **Colo do útero**: `r e_("Privado", "Colo do útero")` *vs.* `r e_("Público", "Colo do útero")`; estádio IV em `r e_("Privado", "Colo do útero", "iv")` *vs.* `r e_("Público", "Colo do útero", "iv")`.
+- **Próstata**: `r e_("Privado", "Próstata")` *vs.* `r e_("Público", "Próstata")`; estádio IV em `r e_("Privado", "Próstata", "iv")` *vs.* `r e_("Público", "Próstata", "iv")`.
+- **Colorretal**: `r e_("Privado", "Colorretal")` *vs.* `r e_("Público", "Colorretal")`; estádio IV em `r e_("Privado", "Colorretal", "iv")` *vs.* `r e_("Público", "Colorretal", "iv")`.
+- **Pulmão**: `r e_("Privado", "Pulmão")` *vs.* `r e_("Público", "Pulmão")`; estádio IV em `r e_("Privado", "Pulmão", "iv")` *vs.* `r e_("Público", "Pulmão", "iv")`.
+
+Chama atenção a elevada proporção de lesões *in situ* (estádio 0) de colo do útero no setor privado (`r pct(val(est0, grupo == "Privado", cancer == "Colo do útero", col = "p0"), 0)` dos casos estadiados, contra `r pct(val(est0, grupo == "Público", cancer == "Colo do útero", col = "p0"), 0)` no SUS), compatível com maior cobertura e efetividade do rastreamento citológico entre os pacientes do setor privado.
+
+```{r}
+#| label: fig-estadio
+#| fig-cap: "Distribuição do estádio clínico por câncer e setor de atendimento (estádios 0-IV)."
+#| fig-width: 11
+#| fig-height: 5
+d |>
+  count(grupo, cancer, estadio) |>
+  group_by(grupo, cancer) |>
+  mutate(freq = 100 * n / sum(n)) |>
+  ungroup() |>
+  mutate(estadio = factor(estadio, levels = rev(c("0", "I", "II", "III", "IV"))),
+         cancer = fct_rev(cancer)) |>
+  ggplot(aes(freq, cancer, fill = estadio)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = if_else(freq >= 4, dec(freq, 0), "")),
+            position = position_stack(vjust = 0.5), size = 3, colour = "white") +
+  facet_wrap(~grupo) +
+  scale_fill_viridis_d(begin = 0.15, end = 0.85, direction = -1) +
+  scale_x_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.02))) +
+  labs(x = "Distribuição dos casos (%)", y = NULL, fill = "Estádio") +
+  tema_relatorio() +
+  guides(fill = guide_legend(reverse = TRUE))
+```
+
+```{r}
+#| label: tbl-estadio
+#| tbl-cap: "Distribuição do estádio clínico por câncer e setor de atendimento: n (%)."
+d |>
+  count(cancer, grupo, estadio) |>
+  group_by(cancer, grupo) |>
+  mutate(txt = paste0(num(n), " (", dec(100 * n / sum(n), 1), "%)")) |>
+  ungroup() |>
+  select(-n) |>
+  pivot_wider(names_from = estadio, values_from = txt, values_fill = "0 (0,0%)") |>
+  select(cancer, grupo, `0`, I, II, III, IV) |>
+  gt(groupname_col = "cancer") |>
+  cols_label(grupo = "Setor") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
+
+### Estádio ao diagnóstico (sem estádio 0) {#sec-estadio-sem0}
+
+Como as lesões *in situ* (estádio 0) concentram-se em alguns cânceres e setores, sobretudo no colo do útero do setor privado, elas podem distorcer a comparação da distribuição de estádios. A @fig-estadio-sem0 e a @tbl-estadio-sem0 repetem a análise anterior restrita aos tumores invasivos (estádios I-IV), que é também a população usada nas análises de sobrevida. Foram excluídos `r num(sum(d$estadio == "0"))` casos em estádio 0 (`r num(sum(d$estadio == "0" & d$grupo == "Público"))` no SUS e `r num(sum(d$estadio == "0" & d$grupo == "Privado"))` no setor privado).
+
+Mesmo sem o estádio 0, o setor privado mantém maior proporção de diagnósticos em estádio I ou II e menor proporção em estádio IV para todos os cânceres:
+
+- **Mama**: estádio I-II em `r e_("Privado", "Mama")` no setor privado *vs.* `r e_("Público", "Mama")` no SUS; estádio IV em `r e_("Privado", "Mama", "iv")` *vs.* `r e_("Público", "Mama", "iv")`.
+- **Colo do útero**: `r e_("Privado", "Colo do útero")` *vs.* `r e_("Público", "Colo do útero")`; estádio IV em `r e_("Privado", "Colo do útero", "iv")` *vs.* `r e_("Público", "Colo do útero", "iv")`.
+- **Próstata**: `r e_("Privado", "Próstata")` *vs.* `r e_("Público", "Próstata")`; estádio IV em `r e_("Privado", "Próstata", "iv")` *vs.* `r e_("Público", "Próstata", "iv")`.
+- **Colorretal**: `r e_("Privado", "Colorretal")` *vs.* `r e_("Público", "Colorretal")`; estádio IV em `r e_("Privado", "Colorretal", "iv")` *vs.* `r e_("Público", "Colorretal", "iv")`.
+- **Pulmão**: `r e_("Privado", "Pulmão")` *vs.* `r e_("Público", "Pulmão")`; estádio IV em `r e_("Privado", "Pulmão", "iv")` *vs.* `r e_("Público", "Pulmão", "iv")`.
+
+```{r}
+#| label: fig-estadio-sem0
+#| fig-cap: "Distribuição do estádio clínico por câncer e setor de atendimento, excluindo o estádio 0 (estádios I-IV)."
+#| fig-width: 11
+#| fig-height: 5
+d |>
+  filter(estadio != "0") |>
+  count(grupo, cancer, estadio) |>
+  group_by(grupo, cancer) |>
+  mutate(freq = 100 * n / sum(n)) |>
+  ungroup() |>
+  mutate(estadio = factor(estadio, levels = rev(c("I", "II", "III", "IV"))),
+         cancer = fct_rev(cancer)) |>
+  ggplot(aes(freq, cancer, fill = estadio)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = if_else(freq >= 4, dec(freq, 0), "")),
+            position = position_stack(vjust = 0.5), size = 3, colour = "white") +
+  facet_wrap(~grupo) +
+  scale_fill_viridis_d(begin = 0.15, end = 0.85, direction = -1) +
+  scale_x_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.02))) +
+  labs(x = "Distribuição dos casos (%)", y = NULL, fill = "Estádio") +
+  tema_relatorio() +
+  guides(fill = guide_legend(reverse = TRUE))
+```
+
+```{r}
+#| label: tbl-estadio-sem0
+#| tbl-cap: "Distribuição do estádio clínico por câncer e setor de atendimento, excluindo o estádio 0: n (%)."
+d |>
+  filter(estadio != "0") |>
+  count(cancer, grupo, estadio) |>
+  group_by(cancer, grupo) |>
+  mutate(txt = paste0(num(n), " (", dec(100 * n / sum(n), 1), "%)")) |>
+  ungroup() |>
+  select(-n) |>
+  pivot_wider(names_from = estadio, values_from = txt, values_fill = "0 (0,0%)") |>
+  select(cancer, grupo, I, II, III, IV) |>
+  gt(groupname_col = "cancer") |>
+  cols_label(grupo = "Setor") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
+
+### Sobrevida observada (Kaplan-Meier) {#sec-km}
+
+A @tbl-km apresenta a sobrevida global e câncer-específica em 5 anos, sem ajuste por idade, para os tumores invasivos (estádios I-IV). Em todos os cânceres, ambas as medidas são superiores no setor privado. Por exemplo, a sobrevida global em 5 anos no câncer de mama foi de `r km_("Global", "Privado", "Mama")` no setor privado e `r km_("Global", "Público", "Mama")` no SUS; no câncer de pulmão, `r km_("Global", "Privado", "Pulmão")` e `r km_("Global", "Público", "Pulmão")`. As curvas completas estão no @sec-anexo-km.
+
+```{r}
+#| label: tbl-km
+#| tbl-cap: "Sobrevida global e câncer-específica em 5 anos (Kaplan-Meier, IC 95%), estádios I-IV."
+km |>
+  filter(estadios == "I-IV") |>
+  mutate(txt = pct_ic(est, lo, hi),
+         cancer = factor(cancer, levels = ordem_cancer),
+         desfecho = factor(desfecho, levels = c("Global", "Câncer-específica"))) |>
+  select(desfecho, cancer, grupo, txt) |>
+  pivot_wider(names_from = c(desfecho, grupo), values_from = txt, names_sep = "|") |>
+  arrange(cancer) |>
+  gt() |>
+  tab_spanner_delim("|") |>
+  cols_label(cancer = "Câncer") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+A sobrevida global e a câncer-específica, entretanto, não são as medidas mais adequadas para a comparação entre os setores: a primeira é afetada pela mortalidade por outras causas, e a segunda depende da qualidade do registro da causa do óbito. Por isso, a comparação principal é feita pela sobrevida líquida padronizada por idade, apresentada a seguir. A versão com todos os estádios (incluindo o estádio 0) está na @tbl-anexo-km-todos.
+
+### Sobrevida líquida padronizada por idade {#sec-ns}
+
+A @fig-ns e a @tbl-ns apresentam a principal medida de resultado deste relatório. A sobrevida líquida em 5 anos foi **maior no setor privado em todos os cânceres**, com intervalos de confiança sem sobreposição:
+
+- **Mama**: `r ns_("Privado", "Mama")` no setor privado *vs.* `r ns_("Público", "Mama")` no SUS --- diferença de `r dd_("Mama")` p.p.;
+- **Colo do útero**: `r ns_("Privado", "Colo do útero")` *vs.* `r ns_("Público", "Colo do útero")` --- `r dd_("Colo do útero")` p.p.;
+- **Próstata**: `r ns_("Privado", "Próstata")` *vs.* `r ns_("Público", "Próstata")` --- `r dd_("Próstata")` p.p.;
+- **Colorretal**: `r ns_("Privado", "Colorretal")` *vs.* `r ns_("Público", "Colorretal")` --- `r dd_("Colorretal")` p.p.;
+- **Pulmão**: `r ns_("Privado", "Pulmão")` *vs.* `r ns_("Público", "Pulmão")` --- `r dd_("Pulmão")` p.p.
+
+As maiores diferenças absolutas ocorrem nos cânceres de pulmão, mama e colo do útero. No câncer de pulmão, a sobrevida líquida no setor privado é quase três vezes a do SUS, o que reflete tanto a maior proporção de diagnósticos em estádio inicial quanto, provavelmente, diferenças no acesso a cirurgia, radioterapia e terapias sistêmicas modernas.
+
+```{r}
+#| label: fig-ns
+#| fig-cap: "Sobrevida líquida em 5 anos padronizada por idade (Pohar-Perme, ICSS), por câncer e setor de atendimento. Barras horizontais: IC 95%."
+#| fig-width: 9
+#| fig-height: 4.5
+ns |>
+  mutate(cancer = factor(cancer, levels = rev(ordem_cancer)),
+         grupo = factor(grupo, levels = ordem_grupo)) |>
+  ggplot(aes(est, cancer, colour = grupo)) +
+  geom_errorbar(aes(xmin = lo, xmax = hi), width = 0.25, orientation = "y", linewidth = 0.7,
+                 position = position_dodge(width = 0.5)) +
+  geom_point(size = 3, position = position_dodge(width = 0.5)) +
+  geom_text(aes(label = dec(100 * est, 1)), vjust = -0.9, size = 3.2,
+            position = position_dodge(width = 0.5), show.legend = FALSE) +
+  scale_x_continuous(labels = scales::label_percent(), limits = c(0, 1),
+                     breaks = seq(0, 1, 0.2)) +
+  scale_colour_manual(values = cores_grupo, breaks = ordem_grupo) +
+  labs(x = "Sobrevida líquida em 5 anos", y = NULL, colour = "Atendimento") +
+  tema_relatorio() +
+  theme(panel.grid.major.x = element_line(colour = "grey90"))
+```
+
+```{r}
+#| label: tbl-ns
+#| tbl-cap: "Sobrevida líquida em 1 e 5 anos padronizada por idade (IC 95%), por câncer e setor de atendimento."
+bind_rows(
+  r$ns_1ano |> mutate(t = "1 ano"),
+  r$ns_5anos |> mutate(t = "5 anos")
+) |>
+  mutate(txt = pct_ic(est, lo, hi), cancer = factor(cancer, levels = ordem_cancer)) |>
+  select(cancer, t, grupo, txt) |>
+  pivot_wider(names_from = c(t, grupo), values_from = txt, names_sep = "|") |>
+  arrange(cancer) |>
+  left_join(dif_ns |> transmute(cancer = factor(cancer, levels = ordem_cancer),
+                                dif = paste0("+", dec(100 * dif, 1))), by = "cancer") |>
+  gt() |>
+  tab_spanner_delim("|") |>
+  cols_label(cancer = "Câncer", dif = "Diferença em 5 anos (p.p.)") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+A @fig-ns-curvas mostra a evolução da sobrevida líquida ao longo dos cinco anos após o diagnóstico. As curvas se separam já no primeiro ano --- quando a mortalidade é dominada pelos casos diagnosticados em estádio avançado --- e a distância aumenta até o quinto ano, exceto no câncer de pulmão, em que a diferença já é praticamente máxima ao final do primeiro ano.
+
+```{r}
+#| label: fig-ns-curvas
+#| fig-cap: "Curvas de sobrevida líquida padronizada por idade, por câncer e setor de atendimento (área sombreada: IC 95%)."
+#| fig-width: 11
+#| fig-height: 6.5
+r$ns_curvas |>
+  select(Tstop, grupo, cancer, est = r.pp.as, lo = r.pp.as.lo, hi = r.pp.as.hi) |>
+  bind_rows(tidyr::expand_grid(Tstop = 0, grupo = factor(ordem_grupo, levels = ordem_grupo),
+                               cancer = factor(ordem_cancer, levels = ordem_cancer),
+                               est = 1, lo = 1, hi = 1)) |>
+  mutate(across(c(est, lo, hi), ~ pmin(.x, 1))) |>
+  ggplot(aes(Tstop, est, colour = grupo, fill = grupo)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_step(linewidth = 0.8) +
+  facet_wrap(~cancer, nrow = 2) +
+  scale_y_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
+  scale_x_continuous(breaks = 0:5) +
+  scale_colour_manual(values = cores_grupo, breaks = ordem_grupo) +
+  scale_fill_manual(values = cores_grupo, breaks = ordem_grupo) +
+  labs(x = "Anos desde o diagnóstico", y = "Sobrevida líquida",
+       colour = "Atendimento", fill = "Atendimento") +
+  tema_relatorio() +
+  theme(panel.grid.major.y = element_line(colour = "grey90"))
+```
+
+### Sobrevida líquida por sexo {#sec-ns-sexo}
+
+A @tbl-ns-sexo apresenta a sobrevida líquida padronizada por sexo, que é a base da comparação internacional. A vantagem do setor privado se mantém em ambos os sexos. Nos cânceres colorretal e de pulmão, as mulheres apresentam sobrevida líquida maior do que os homens nos dois setores, padrão também observado internacionalmente. A estimativa de câncer de mama masculino no SUS é apresentada apenas a título descritivo (pequeno número de casos); no setor privado, o número de casos foi insuficiente para estimação.
+
+```{r}
+#| label: tbl-ns-sexo
+#| tbl-cap: "Sobrevida líquida em 5 anos padronizada por idade (IC 95%), por câncer, sexo e setor de atendimento."
+r$ns_sexo |>
+  mutate(sexo = if_else(sex == "male", "Masculino", "Feminino"),
+         txt = pct_ic(est, lo, hi),
+         cancer = factor(cancer, levels = ordem_cancer)) |>
+  select(cancer, sexo, grupo, txt) |>
+  pivot_wider(names_from = grupo, values_from = txt, values_fill = "—") |>
+  arrange(cancer, sexo) |>
+  select(cancer, sexo, Público, Privado) |>
+  gt(groupname_col = "cancer") |>
+  cols_label(sexo = "Sexo", Público = "SUS", Privado = "Privado") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
+
+### O papel do estádio na diferença entre os setores {#sec-ns-estadio}
+
+Para avaliar se a vantagem do setor privado decorre apenas do diagnóstico mais precoce, a sobrevida líquida em 5 anos foi estimada separadamente por estádio (sem padronização por idade, por causa do menor número de casos em cada estrato). A @fig-ns-estadio mostra que **a diferença persiste dentro de praticamente todos os estádios**, inclusive nos mais avançados. No câncer de pulmão em estádio I, por exemplo, a sobrevida líquida foi de `r if (!is.null(r$ns_estadio)) pct(val(r$ns_estadio, grupo == "Privado", cancer == "Pulmão", estadio == "I"), 0) else "—"` no setor privado e `r if (!is.null(r$ns_estadio)) pct(val(r$ns_estadio, grupo == "Público", cancer == "Pulmão", estadio == "I"), 0) else "—"` no SUS; no colorretal em estádio IV, `r if (!is.null(r$ns_estadio)) pct(val(r$ns_estadio, grupo == "Privado", cancer == "Colorretal", estadio == "IV"), 0) else "—"` e `r if (!is.null(r$ns_estadio)) pct(val(r$ns_estadio, grupo == "Público", cancer == "Colorretal", estadio == "IV"), 0) else "—"`.
+
+Esse achado indica que o estádio explica apenas parte da desigualdade. Outros fatores plausíveis incluem o tempo entre o diagnóstico e o início do tratamento, o acesso a modalidades terapêuticas (cirurgia especializada, radioterapia, terapias-alvo e imunoterapia), a presença de comorbidades e as condições socioeconômicas dos pacientes --- inclusive a menor mortalidade por outras causas no setor privado, que infla a sobrevida líquida desse grupo (ver @sec-limitacoes). Algumas estimativas do setor privado em estádios iniciais ultrapassam 100%, o que é possível no estimador de Pohar-Perme quando os pacientes têm mortalidade observada **menor** do que a esperada pela tábua da população geral, e reforça essa última hipótese.
+
+```{r}
+#| label: fig-ns-estadio
+#| fig-cap: "Sobrevida líquida em 5 anos por estádio, câncer e setor de atendimento (Pohar-Perme, não padronizada por idade; IC 95%). Valores acima de 100% foram truncados na exibição. Círculos vazados: estimativas instáveis (IC 95% com amplitude superior a 50 p.p., por pequeno número de óbitos), exibidas sem intervalo."
+#| fig-width: 11
+#| fig-height: 6.5
+if (!is.null(r$ns_estadio)) {
+  r$ns_estadio |>
+    mutate(cancer = factor(cancer, levels = ordem_cancer),
+           grupo = factor(grupo, levels = ordem_grupo),
+           instavel = (hi - lo) > 0.5,
+           across(c(est, lo, hi), ~ pmin(pmax(.x, 0), 1))) |>
+    ggplot(aes(estadio, est, colour = grupo)) +
+    geom_linerange(aes(ymin = lo, ymax = hi), data = ~ filter(.x, !instavel),
+                   position = position_dodge(width = 0.5), linewidth = 0.7) +
+    geom_point(aes(shape = instavel), position = position_dodge(width = 0.5), size = 2.2) +
+    scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 1), guide = "none") +
+    facet_wrap(~cancer, nrow = 2) +
+    scale_y_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
+    scale_colour_manual(values = cores_grupo, breaks = ordem_grupo) +
+    labs(x = "Estádio clínico", y = "Sobrevida líquida em 5 anos", colour = "Atendimento") +
+    tema_relatorio() +
+    theme(panel.grid.major.y = element_line(colour = "grey90"))
+}
+```
+
+## Síntese {.unnumbered}
+
+- O setor privado atende uma população de **escolaridade muito mais alta**, com idade e distribuição por sexo semelhantes às do SUS.
+- O diagnóstico é **mais precoce no setor privado** para todos os cânceres, com diferenças particularmente grandes em mama, colo do útero e pulmão.
+- A **sobrevida líquida em 5 anos é maior no setor privado em todos os cânceres**, com diferenças de `r dec(100 * min(dif_ns$dif), 0)` a `r dec(100 * max(dif_ns$dif), 0)` p.p.
+- A diferença **persiste dentro de cada estádio**, indicando que fatores além do momento do diagnóstico contribuem para a desigualdade.

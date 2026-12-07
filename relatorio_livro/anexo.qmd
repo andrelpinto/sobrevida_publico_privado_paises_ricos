@@ -1,0 +1,365 @@
+# Anexo {#sec-anexo}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+```
+
+## Curvas de Kaplan-Meier por câncer {#sec-anexo-km}
+
+As figuras a seguir mostram as curvas de sobrevida global e câncer-específica (estádios I-IV) por setor de atendimento, com o valor-p do teste de *log-rank*.
+
+```{r}
+#| include: false
+curva_km <- function(desf) {
+  dd <- r$km_curvas |> filter(desfecho == desf, estadios == "I-IV")
+  pv <- dd |> distinct(cancer, p_logrank) |>
+    mutate(rot = if_else(p_logrank < 0.001, "log-rank p < 0,001",
+                         paste0("log-rank p = ", dec(p_logrank, 3))),
+           cancer = factor(cancer, levels = ordem_cancer))
+  inicio <- tidyr::expand_grid(grupo = ordem_grupo, cancer = ordem_cancer) |>
+    mutate(tempo = 0, surv = 1, lower = 1, upper = 1)
+  bind_rows(inicio, dd) |>
+    mutate(cancer = factor(cancer, levels = ordem_cancer),
+           grupo = factor(grupo, levels = ordem_grupo)) |>
+    filter(tempo <= 72) |>
+    ggplot(aes(tempo, surv, colour = grupo, fill = grupo)) +
+    geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.15, colour = NA,
+                stat = "identity", outline.type = "full") +
+    geom_step(linewidth = 0.7) +
+    geom_vline(xintercept = 60, linetype = 3, colour = "grey50") +
+    geom_text(data = pv, aes(x = 2, y = 0.05, label = rot), inherit.aes = FALSE,
+              hjust = 0, size = 3.2) +
+    facet_wrap(~cancer, nrow = 2) +
+    scale_y_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
+    scale_x_continuous(breaks = seq(0, 72, 12)) +
+    scale_colour_manual(values = cores_grupo, breaks = ordem_grupo) +
+    scale_fill_manual(values = cores_grupo, breaks = ordem_grupo) +
+    labs(x = "Meses desde o diagnóstico", y = "Probabilidade de sobrevida",
+         colour = "Atendimento", fill = "Atendimento") +
+    tema_relatorio() +
+    theme(panel.grid.major.y = element_line(colour = "grey90"))
+}
+```
+
+```{r}
+#| label: fig-anexo-km-sg
+#| fig-cap: "Sobrevida global (Kaplan-Meier) por câncer e setor de atendimento, estádios I-IV. Linha pontilhada: 60 meses."
+#| fig-width: 11
+#| fig-height: 6.5
+curva_km("Global")
+```
+
+```{r}
+#| label: fig-anexo-km-se
+#| fig-cap: "Sobrevida câncer-específica (Kaplan-Meier) por câncer e setor de atendimento, estádios I-IV. Linha pontilhada: 60 meses."
+#| fig-width: 11
+#| fig-height: 6.5
+curva_km("Câncer-específica")
+```
+
+## Curvas de Kaplan-Meier por câncer e estádio {#sec-anexo-km-estadio}
+
+As figuras a seguir mostram, para cada câncer, as curvas de sobrevida global e câncer-específica por setor de atendimento: todos os estádios (0-IV), estádios I-IV e cada estádio separadamente, com o valor-p do teste de *log-rank*.
+
+```{r}
+#| include: false
+ordem_estadios <- c("0-IV", "I-IV", "0", "I", "II", "III", "IV")
+rotulo_estadios <- c("0-IV" = "Todos os estádios (0-IV)", "I-IV" = "Estádios I-IV",
+                     "0" = "Estádio 0", "I" = "Estádio I", "II" = "Estádio II",
+                     "III" = "Estádio III", "IV" = "Estádio IV")
+
+curva_km_estadio <- function(cc, desf) {
+  dd <- r$km_curvas |> filter(cancer == cc, desfecho == desf)
+  pv <- dd |> distinct(estadios, p_logrank) |>
+    right_join(tibble(estadios = ordem_estadios), by = "estadios") |>
+    mutate(rot = case_when(!estadios %in% dd$estadios ~ "Sem casos",
+                           is.na(p_logrank) ~ "",
+                           p_logrank < 0.001 ~ "log-rank p < 0,001",
+                           TRUE ~ paste0("log-rank p = ", dec(p_logrank, 3))),
+           estadios = factor(rotulo_estadios[estadios], levels = rotulo_estadios))
+  inicio <- dd |> distinct(grupo, estadios) |>
+    mutate(tempo = 0, surv = 1, lower = 1, upper = 1)
+  bind_rows(inicio, dd) |>
+    mutate(estadios = factor(rotulo_estadios[estadios], levels = rotulo_estadios),
+           grupo = factor(grupo, levels = ordem_grupo)) |>
+    filter(tempo <= 72) |>
+    ggplot(aes(tempo, surv, colour = grupo, fill = grupo)) +
+    geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.15, colour = NA,
+                stat = "identity", outline.type = "full") +
+    geom_step(linewidth = 0.7) +
+    geom_vline(xintercept = 60, linetype = 3, colour = "grey50") +
+    geom_text(data = pv, aes(x = 2, y = 0.05, label = rot), inherit.aes = FALSE,
+              hjust = 0, size = 2.9) +
+    facet_wrap(~estadios, nrow = 2, ncol = 4, drop = FALSE) +
+    scale_y_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
+    scale_x_continuous(breaks = seq(0, 72, 12)) +
+    scale_colour_manual(values = cores_grupo, breaks = ordem_grupo) +
+    scale_fill_manual(values = cores_grupo, breaks = ordem_grupo) +
+    labs(x = "Meses desde o diagnóstico", y = "Probabilidade de sobrevida",
+         colour = "Atendimento", fill = "Atendimento") +
+    tema_relatorio(base_size = 11) +
+    theme(panel.grid.major.y = element_line(colour = "grey90"))
+}
+```
+
+### Mama
+
+```{r}
+#| label: fig-anexo-km-estadio-sg-mama
+#| fig-cap: "Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — mama. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Mama", "Global")
+```
+
+```{r}
+#| label: fig-anexo-km-estadio-se-mama
+#| fig-cap: "Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — mama. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Mama", "Câncer-específica")
+```
+
+### Colo do útero
+
+```{r}
+#| label: fig-anexo-km-estadio-sg-colo
+#| fig-cap: "Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — colo do útero. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Colo do útero", "Global")
+```
+
+```{r}
+#| label: fig-anexo-km-estadio-se-colo
+#| fig-cap: "Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — colo do útero. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Colo do útero", "Câncer-específica")
+```
+
+### Próstata
+
+```{r}
+#| label: fig-anexo-km-estadio-sg-prostata
+#| fig-cap: "Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — próstata. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Próstata", "Global")
+```
+
+```{r}
+#| label: fig-anexo-km-estadio-se-prostata
+#| fig-cap: "Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — próstata. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Próstata", "Câncer-específica")
+```
+
+### Colorretal
+
+```{r}
+#| label: fig-anexo-km-estadio-sg-colorretal
+#| fig-cap: "Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — colorretal. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Colorretal", "Global")
+```
+
+```{r}
+#| label: fig-anexo-km-estadio-se-colorretal
+#| fig-cap: "Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — colorretal. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Colorretal", "Câncer-específica")
+```
+
+### Pulmão
+
+```{r}
+#| label: fig-anexo-km-estadio-sg-pulmao
+#| fig-cap: "Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — pulmão. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Pulmão", "Global")
+```
+
+```{r}
+#| label: fig-anexo-km-estadio-se-pulmao
+#| fig-cap: "Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — pulmão. Linha pontilhada: 60 meses."
+#| fig-width: 12
+#| fig-height: 6.5
+curva_km_estadio("Pulmão", "Câncer-específica")
+```
+
+## Sobrevida em 5 anos incluindo o estádio 0
+
+```{r}
+#| label: tbl-anexo-km-todos
+#| tbl-cap: "Sobrevida global e câncer-específica em 5 anos (Kaplan-Meier, IC 95%), todos os estádios (0-IV)."
+r$km_tab |>
+  filter(estadios == "0-IV") |>
+  mutate(txt = pct_ic(surv, lower, upper),
+         cancer = factor(cancer, levels = ordem_cancer),
+         desfecho = factor(desfecho, levels = c("Global", "Câncer-específica"))) |>
+  select(desfecho, cancer, grupo, txt) |>
+  pivot_wider(names_from = c(desfecho, grupo), values_from = txt, names_sep = "|") |>
+  arrange(cancer) |>
+  gt() |>
+  tab_spanner_delim("|") |>
+  cols_label(cancer = "Câncer") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+## Sobrevida em 5 anos por estádio
+
+```{r}
+#| label: tbl-anexo-km-estadio
+#| tbl-cap: "Sobrevida global e câncer-específica em 5 anos (Kaplan-Meier, %) e sobrevida líquida em 5 anos (Pohar-Perme não padronizada, %), por câncer, estádio e setor."
+km_e <- r$km_estadio |>
+  mutate(txt = dec(100 * surv, 1)) |>
+  select(desfecho, grupo, cancer, estadio, txt)
+ns_e <- if (!is.null(r$ns_estadio)) {
+  r$ns_estadio |> mutate(desfecho = "Líquida", txt = dec(100 * est, 1)) |>
+    select(desfecho, grupo, cancer, estadio, txt)
+} else NULL
+
+bind_rows(km_e, ns_e) |>
+  mutate(desfecho = factor(desfecho, levels = c("Global", "Câncer-específica", "Líquida")),
+         cancer = factor(cancer, levels = ordem_cancer),
+         grupo = factor(grupo, levels = ordem_grupo)) |>
+  arrange(desfecho, grupo) |>
+  pivot_wider(names_from = c(desfecho, grupo), values_from = txt, names_sep = "|",
+              values_fill = "—") |>
+  arrange(cancer, estadio) |>
+  gt(groupname_col = "cancer") |>
+  tab_spanner_delim("|") |>
+  cols_label(estadio = "Estádio") |>
+  tab_options(table.font.size = px(11), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
+
+## Estádio, incluindo casos não estadiados
+
+```{r}
+#| label: tbl-anexo-estadio-bruto
+#| tbl-cap: "Distribuição do estádio clínico por câncer e setor, incluindo casos sem estádio definido (pacientes de 15 a 89 anos)."
+r$estadio_bruto |>
+  mutate(txt = paste0(num(n), " (", dec(100 * p, 1), "%)"),
+         estadio_cat = factor(estadio_cat, levels = c("0", "I", "II", "III", "IV",
+                                                      "X (não avaliado)", "Y (não se aplica)",
+                                                      "Sem informação"))) |>
+  arrange(estadio_cat) |>
+  select(cancer, grupo, estadio_cat, txt) |>
+  pivot_wider(names_from = grupo, values_from = txt, values_fill = "0") |>
+  arrange(cancer, estadio_cat) |>
+  gt(groupname_col = "cancer") |>
+  cols_label(estadio_cat = "Estádio", Público = "SUS") |>
+  tab_options(table.font.size = px(11), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
+
+## Distribuição etária da coorte e população-padrão
+
+A padronização por idade corrige diferenças na estrutura etária entre os grupos. A @fig-anexo-idade compara a distribuição etária de cada grupo com os pesos da população-padrão.
+
+```{r}
+#| label: fig-anexo-idade
+#| fig-cap: "Distribuição etária dos pacientes (coorte da sobrevida líquida) e pesos da população-padrão, por câncer."
+#| fig-width: 11
+#| fig-height: 6.5
+padrao <- r$pesos_icss |>
+  mutate(cancer = case_when(
+    str_detect(esquema, "ICSS 1") ~ list(c("Mama", "Colorretal", "Pulmão")),
+    str_detect(esquema, "ICSS 2") ~ list("Colo do útero"),
+    TRUE ~ list("Próstata"))) |>
+  unnest(cancer) |>
+  transmute(cancer, grupo = "Padrão", agegr = faixa, p)
+
+bind_rows(r$dist_idade_icss |> select(cancer, grupo, agegr, p), padrao) |>
+  mutate(agegr = rotulo_faixa(agegr),
+         grupo = factor(grupo, levels = c("Público", "Privado", "Padrão")),
+         cancer = factor(cancer, levels = ordem_cancer)) |>
+  ggplot(aes(agegr, p, fill = grupo)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  facet_wrap(~cancer, nrow = 2, scales = "free_x") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = c(cores_grupo, "Padrão" = "grey60")) +
+  labs(x = "Faixa etária (anos)", y = "Proporção", fill = NULL) +
+  tema_relatorio() +
+  theme(panel.grid.major.y = element_line(colour = "grey90"))
+```
+
+## Análise de sensibilidade: extensão das tábuas de mortalidade {#sec-anexo-sens}
+
+Na análise principal, os anos sem tábua publicada utilizaram o tratamento padrão do pacote `popEpi`. Na análise de sensibilidade, as tábuas foram estendidas explicitamente: 2015 e 2016 receberam as taxas de `r r$periodo_tabuas[1]`, e os anos posteriores a `r r$periodo_tabuas[2]` receberam as taxas de `r r$periodo_tabuas[2]`.
+
+```{r}
+#| label: tbl-anexo-sens
+#| tbl-cap: "Sobrevida líquida em 5 anos padronizada por idade: análise principal e com tábuas estendidas explicitamente."
+r$ns_5anos |>
+  mutate(across(c(grupo, cancer), as.character)) |>
+  inner_join(r$ns_sens_tabua, by = c("grupo", "cancer")) |>
+  transmute(cancer = factor(cancer, levels = ordem_cancer), grupo,
+            principal = pct_ic(est, lo, hi),
+            estendida = pct_ic(est_ext, lo_ext, hi_ext),
+            dif = dec(100 * (est_ext - est), 1)) |>
+  arrange(cancer, grupo) |>
+  gt(groupname_col = "cancer") |>
+  cols_label(grupo = "Setor", principal = "Análise principal",
+             estendida = "Tábuas estendidas", dif = "Diferença (p.p.)") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
+
+## Distribuição da situação vital
+
+```{r}
+#| label: tbl-anexo-ultinfo
+#| tbl-cap: "Situação vital na última informação, todos os casos extraídos."
+r$ultinfo_dist |>
+  mutate(ULTINFO = recode(ULTINFO,
+                          "1" = "1 - Vivo, com câncer",
+                          "2" = "2 - Vivo, SOE",
+                          "3" = "3 - Óbito por câncer",
+                          "4" = "4 - Óbito por outras causas, SOE"),
+         n = num(n), p = pct(p)) |>
+  gt() |>
+  cols_label(ULTINFO = "Última informação", n = "Casos", p = "%") |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold")
+```
+
+## Variáveis do RHC utilizadas
+
+| Variável | Descrição | Uso |
+|---|---|---|
+| `DTDIAG` | Data do diagnóstico | Início do seguimento; período de diagnóstico |
+| `TOPOGRUP` | Grupo topográfico (CID-O-3) | Definição do tipo de câncer |
+| `SEXO` | Sexo (1 = masculino, 2 = feminino) | Descrição; tábua de mortalidade |
+| `IDADE` | Idade ao diagnóstico | Critério de inclusão; padronização; tábua |
+| `ECGRUP` | Estádio clínico agrupado (0, I-IV, X, Y) | Estadiamento; critério de inclusão |
+| `ULTINFO` | Situação na última informação (1-4) | Definição do evento |
+| `DTULTINFO` | Data da última informação | Fim do seguimento |
+| `CATEATEND` | Categoria de atendimento ao diagnóstico (1 = convênio, 2 = SUS, 3 = particular) | Definição do setor |
+| `ESCOLARI` | Escolaridade | Descrição |
+
+: Variáveis do RHC/FOSP utilizadas na análise. {#tbl-anexo-variaveis}
+
+## Scripts e reprodutibilidade {#sec-anexo-scripts}
+
+A análise foi conduzida com os scripts abaixo, e este relatório reproduz integralmente a sua lógica no arquivo `R/00_preparar_dados.R`, executado automaticamente antes da renderização.
+
+| Etapa | Script | Função |
+|---|---|---|
+| 1 | `scripts/01_filtrar_rhc.R` | Lê a base do RHC/FOSP e seleciona os casos de 2015-2019 dos cinco cânceres |
+| 2 | `scripts/02_tabua_mortalidade.R` | Baixa as tábuas completas de mortalidade do IBGE e calcula as taxas por idade, sexo e ano |
+| 3 | `scripts/03_sobr_liquida_ajustada_br.R` | Estima a sobrevida líquida padronizada (Pohar-Perme, ICSS) por setor, câncer e sexo |
+| 4 | `scripts/04_sobr_liquida_ajustada_paises.R` | Integra as estimativas do SEER e do Nordcan e produz a comparação internacional |
+| 5 | `scripts/05_sociodemograficos_estadio.R` | Distribuições sociodemográficas e de estádio por setor |
+| 6 | `scripts/relatorio_SG.qmd`, `scripts/relatorio_SE.qmd` | Curvas e tabelas de sobrevida global e câncer-específica (Kaplan-Meier) |
+
+: Scripts da análise. {#tbl-anexo-scripts}
+
+Resultados gerados em `r format(r$gerado_em, "%d/%m/%Y %H:%M")` com `r r$versao_r` e `popEpi` `r r$versao_popepi`.

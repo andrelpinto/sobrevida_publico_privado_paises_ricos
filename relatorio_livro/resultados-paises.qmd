@@ -1,0 +1,147 @@
+# Brasil e países de alta renda {#sec-resultados-paises}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+
+intl <- r$internacional |>
+  mutate(pais = as.character(pais), cancer = as.character(cancer))
+
+ricos <- intl |> filter(!str_detect(pais, "Brasil"))
+
+faixa_ricos <- ricos |>
+  group_by(cancer, sexo) |>
+  summarise(min = min(est), max = max(est),
+            pais_min = pais[which.min(est)], pais_max = pais[which.max(est)],
+            media = mean(est), .groups = "drop")
+
+comp <- intl |>
+  filter(str_detect(pais, "Brasil")) |>
+  select(cancer, sexo, pais, est) |>
+  pivot_wider(names_from = pais, values_from = est) |>
+  left_join(faixa_ricos, by = c("cancer", "sexo")) |>
+  mutate(gap_sus = media - `Brasil - Público`,
+         gap_pri = `Brasil - Privado` - media)
+
+fx <- function(c, s) {
+  l <- filter(faixa_ricos, cancer == c, sexo == s)
+  paste0(dec(100 * l$min, 1), "% (", l$pais_min, ") a ", dec(100 * l$max, 1), "% (", l$pais_max, ")")
+}
+bi <- function(c, s, g) pct(val(intl, cancer == c, sexo == s, pais == g), 1)
+gap <- function(c, s) dec(100 * val(comp, cancer == c, sexo == s, col = "gap_sus"), 0)
+```
+
+Este capítulo situa a sobrevida líquida em 5 anos dos pacientes do SUS e do setor privado de São Paulo frente às estimativas de seis países de alta renda: Estados Unidos (SEER) e os cinco países nórdicos (Nordcan). Todas as comparações são feitas por sexo, porque as estatísticas internacionais são publicadas dessa forma. Para o câncer de mama, apenas o sexo feminino é apresentado.
+
+::: {.callout-warning}
+## Cuidados na leitura
+As estimativas brasileiras e nórdicas usam o mesmo método (Pohar-Perme, padronizado pelo ICSS) e o mesmo período de diagnóstico (2015-2019). As estimativas norte-americanas são de sobrevida relativa não padronizada por idade, para diagnósticos de 2016 a 2022, e usam tábuas de mortalidade ajustadas por nível socioeconômico. Além disso, os dados brasileiros são de **base hospitalar**, e os internacionais de **base populacional**. As diferenças de poucos pontos percentuais devem, portanto, ser interpretadas com cautela; as diferenças grandes são robustas a essas questões metodológicas.
+:::
+
+## Visão geral
+
+```{r}
+#| label: fig-paises
+#| fig-cap: "Sobrevida líquida em 5 anos padronizada por idade: Brasil (SUS e setor privado, São Paulo, 2015-2019), Estados Unidos (SEER, 2016-2022) e países nórdicos (Nordcan, 2015-2019), por câncer e sexo. Barras: IC 95%."
+#| fig-width: 10
+#| fig-height: 12
+intl |>
+  mutate(pais = factor(pais, levels = rev(ordem_paises)),
+         cancer = factor(cancer, levels = ordem_cancer)) |>
+  ggplot(aes(est, pais, fill = pais)) +
+  geom_col(width = 0.7) +
+  geom_errorbar(aes(xmin = lo, xmax = pmin(hi, 1)), width = 0.25, linewidth = 0.4,
+                orientation = "y") +
+  geom_text(aes(x = 0.02, label = dec(100 * est, 1)), hjust = 0, size = 3.1,
+            colour = "white", fontface = "bold") +
+  facet_grid(cancer ~ sexo, scales = "free_y", space = "free_y") +
+  scale_x_continuous(labels = scales::label_percent(), limits = c(0, 1.02),
+                     breaks = seq(0, 1, 0.2), expand = expansion(mult = c(0, 0.01))) +
+  scale_fill_manual(values = cores_paises) +
+  labs(x = "Sobrevida líquida em 5 anos", y = NULL,
+       caption = "Fontes: RHC/FOSP (2015-2019), Nordcan 2.0 (2015-2019) e SEER 21 (2016-2022).") +
+  tema_relatorio() +
+  theme(legend.position = "none",
+        panel.grid.major.x = element_line(colour = "grey90"),
+        strip.text.y = element_text(angle = 0, hjust = 0))
+```
+
+```{r}
+#| label: tbl-paises
+#| tbl-cap: "Sobrevida líquida em 5 anos (%) por câncer, sexo e país (IC 95%)."
+intl |>
+  mutate(txt = paste0(dec(100 * est, 1), " (", dec(100 * lo, 1), "–", dec(100 * hi, 1), ")"),
+         pais = factor(pais, levels = ordem_paises),
+         cancer = factor(cancer, levels = ordem_cancer)) |>
+  arrange(pais) |>
+  select(cancer, sexo, pais, txt) |>
+  pivot_wider(names_from = pais, values_from = txt, values_fill = "—") |>
+  arrange(cancer, sexo) |>
+  mutate(grupo = paste(cancer, "—", tolower(sexo))) |>
+  select(-cancer, -sexo) |>
+  relocate(grupo) |>
+  gt(rowname_col = "grupo") |>
+  cols_label(`Brasil - Público` = "SUS", `Brasil - Privado` = "Privado") |>
+  tab_spanner("Brasil (SP)", c(`Brasil - Público`, `Brasil - Privado`)) |>
+  tab_spanner("Países de alta renda", -c(grupo, `Brasil - Público`, `Brasil - Privado`)) |>
+  tab_options(table.font.size = px(11), column_labels.font.weight = "bold")
+```
+
+A @fig-diferencas resume a posição de cada setor brasileiro em relação à **média simples** dos seis países de alta renda.
+
+```{r}
+#| label: fig-diferencas
+#| fig-cap: "Diferença (pontos percentuais) entre a sobrevida líquida em 5 anos de cada setor brasileiro e a média dos seis países de alta renda, por câncer e sexo. A faixa cinza indica a amplitude (mínimo a máximo) entre os países de alta renda."
+#| fig-width: 9
+#| fig-height: 5
+comp |>
+  transmute(rot = paste0(cancer, " (", tolower(substr(sexo, 1, 3)), ".)"),
+            cancer = factor(cancer, levels = ordem_cancer),
+            `Público` = `Brasil - Público` - media,
+            `Privado` = `Brasil - Privado` - media,
+            min = min - media, max = max - media) |>
+  arrange(cancer, rot) |>
+  mutate(rot = fct_rev(fct_inorder(rot))) |>
+  pivot_longer(c(Público, Privado), names_to = "grupo", values_to = "dif") |>
+  ggplot(aes(100 * dif, rot)) +
+  geom_rect(aes(xmin = 100 * min, xmax = 100 * max,
+                ymin = as.numeric(rot) - 0.35, ymax = as.numeric(rot) + 0.35),
+            fill = "grey88", inherit.aes = FALSE,
+            data = ~ distinct(.x, rot, min, max)) +
+  geom_vline(xintercept = 0, linetype = 2, colour = "grey40") +
+  geom_point(aes(colour = grupo), size = 3) +
+  scale_colour_manual(values = cores_grupo, breaks = ordem_grupo) +
+  labs(x = "Diferença em relação à média dos países de alta renda (p.p.)", y = NULL,
+       colour = "Atendimento") +
+  tema_relatorio() +
+  theme(panel.grid.major.x = element_line(colour = "grey90"))
+```
+
+## Resultados por câncer
+
+### Mama (feminino)
+
+Nos países de alta renda, a sobrevida líquida em 5 anos variou de `r fx("Mama", "Feminino")`. A sobrevida das pacientes do SUS (`r bi("Mama", "Feminino", "Brasil - Público")`) está cerca de `r gap("Mama", "Feminino")` p.p. abaixo da média desses países, distância compatível com a maior proporção de diagnósticos em estádios III e IV. A das pacientes do setor privado (`r bi("Mama", "Feminino", "Brasil - Privado")`) é superior à de todos os países de referência --- valor provavelmente superestimado, como discutido no @sec-limitacoes.
+
+### Colo do útero
+
+Nos países de alta renda, os valores variaram de `r fx("Colo do útero", "Feminino")`. O SUS (`r bi("Colo do útero", "Feminino", "Brasil - Público")`) está cerca de `r gap("Colo do útero", "Feminino")` p.p. abaixo da média --- a maior distância entre os cânceres analisados ---, enquanto o setor privado (`r bi("Colo do útero", "Feminino", "Brasil - Privado")`) se situa no limite inferior da faixa internacional, com intervalo de confiança amplo pelo menor número de casos.
+
+### Próstata
+
+Nos países de alta renda, a sobrevida variou de `r fx("Próstata", "Masculino")`. É o câncer em que o SUS (`r bi("Próstata", "Masculino", "Brasil - Público")`) mais se aproxima dos países de referência, situando-se próximo ao limite inferior da faixa. O setor privado (`r bi("Próstata", "Masculino", "Brasil - Privado")`) está no limite superior, próximo aos Estados Unidos. Neste câncer, as comparações são fortemente influenciadas pela intensidade do rastreamento com PSA, que antecipa o diagnóstico de tumores indolentes e eleva a sobrevida aparente.
+
+### Colorretal
+
+Para o sexo feminino, os países de alta renda variaram de `r fx("Colorretal", "Feminino")`; para o masculino, de `r fx("Colorretal", "Masculino")`. O SUS está `r gap("Colorretal", "Feminino")` p.p. (mulheres) e `r gap("Colorretal", "Masculino")` p.p. (homens) abaixo da média internacional (`r bi("Colorretal", "Feminino", "Brasil - Público")` e `r bi("Colorretal", "Masculino", "Brasil - Público")`). O setor privado (`r bi("Colorretal", "Feminino", "Brasil - Privado")` e `r bi("Colorretal", "Masculino", "Brasil - Privado")`) se situa dentro da faixa dos países de alta renda.
+
+### Pulmão
+
+Para mulheres, os países de alta renda variaram de `r fx("Pulmão", "Feminino")`; para homens, de `r fx("Pulmão", "Masculino")`. O SUS apresenta a menor sobrevida entre todos os grupos comparados (`r bi("Pulmão", "Feminino", "Brasil - Público")` nas mulheres e `r bi("Pulmão", "Masculino", "Brasil - Público")` nos homens). O setor privado (`r bi("Pulmão", "Feminino", "Brasil - Privado")` e `r bi("Pulmão", "Masculino", "Brasil - Privado")`) supera todos os países de referência --- resultado que deve ser lido à luz da maior proporção de casos em estádio inicial no setor privado de São Paulo e da possível superestimação da sobrevida líquida em populações de maior nível socioeconômico.
+
+## Síntese {.unnumbered}
+
+- O **SUS** está abaixo dos países de alta renda em mama, colo do útero, colorretal e pulmão, com distâncias de `r dec(100 * min(comp$gap_sus[comp$cancer != "Próstata"]), 0)` a `r dec(100 * max(comp$gap_sus[comp$cancer != "Próstata"]), 0)` p.p. em relação à média internacional; na próstata, aproxima-se do limite inferior da faixa internacional.
+- O **setor privado** de São Paulo apresenta sobrevida semelhante ou superior à dos países de alta renda em todos os cânceres, exceto colo do útero, em que fica no limite inferior.
+- A desigualdade interna (SUS *vs.* privado) é da mesma ordem de grandeza que a distância entre o SUS e os países de alta renda: o patamar internacional é alcançado por uma parcela da população brasileira, mas não pela maioria atendida pelo SUS.

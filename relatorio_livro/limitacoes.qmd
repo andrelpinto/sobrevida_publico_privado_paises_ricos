@@ -1,0 +1,84 @@
+# Limitações {#sec-limitacoes}
+
+```{r}
+#| include: false
+source("R/config.R")
+r <- carregar_resultados()
+
+# estádio não definido por setor
+sem_estadio <- r$estadio_bruto |>
+  mutate(indef = !estadio_cat %in% c("0", "I", "II", "III", "IV")) |>
+  group_by(grupo) |>
+  summarise(p = sum(n[indef]) / sum(n), .groups = "drop") |>
+  mutate(grupo = as.character(grupo))
+
+# seguimento
+seg <- r$seguimento |>
+  group_by(grupo) |>
+  summarise(p = sum(censurados_antes_5a) / sum(n), .groups = "drop") |>
+  mutate(grupo = as.character(grupo))
+seg_rev <- r$seg_reverso
+
+# sensibilidade das tábuas
+sens <- r$ns_5anos |>
+  mutate(across(c(grupo, cancer), as.character)) |>
+  inner_join(r$ns_sens_tabua, by = c("grupo", "cancer")) |>
+  mutate(dif = est_ext - est)
+```
+
+Os resultados deste relatório devem ser interpretados à luz das limitações a seguir, organizadas da mais para a menos relevante para a conclusão principal.
+
+## Base hospitalar e representatividade
+
+O RHC é um registro de **base hospitalar**: inclui os pacientes atendidos nos hospitais que notificam à FOSP, e não todos os casos de câncer da população. Os resultados refletem, portanto, a sobrevida dos pacientes atendidos nesses hospitais, e não necessariamente a de toda a população de São Paulo ou do Brasil. Em particular, os hospitais privados que notificam ao RHC podem não ser representativos do conjunto do setor privado, e o estado de São Paulo concentra uma oferta de serviços oncológicos superior à média nacional. As estatísticas internacionais, por outro lado, são de **base populacional**.
+
+## Classificação do setor de atendimento
+
+O setor foi definido pela categoria de atendimento registrada no RHC, que se refere ao primeiro atendimento no hospital notificante. Pacientes que iniciam o cuidado no setor privado e migram para o SUS (por exemplo, para acesso a tratamentos de alto custo), ou o contrário, ficam classificados apenas pela categoria registrada. Essa classificação imperfeita tende a **atenuar** as diferenças entre os grupos.
+
+## Completude do seguimento
+
+O seguimento no RHC depende da busca ativa e passiva de informações pelos hospitais, e óbitos ocorridos fora do hospital podem não ser captados. Se a captação de óbitos for incompleta, a sobrevida é **superestimada**. Na coorte da sobrevida líquida, `r pct(val(seg, grupo == "Público", col = "p"))` dos pacientes do SUS e `r pct(val(seg, grupo == "Privado", col = "p"))` do setor privado foram censurados vivos antes de completar 5 anos de seguimento; a mediana de seguimento (Kaplan-Meier reverso) foi de `r dec(val(seg_rev, grupo == "Público", col = "mediana_seg"), 0)` meses no SUS e `r dec(val(seg_rev, grupo == "Privado", col = "mediana_seg"), 0)` meses no setor privado (@tbl-seguimento). A proporção de censuras precoces é semelhante entre os setores, o que sugere que diferenças de completude do seguimento não explicam a desigualdade observada. Ainda assim, o pareamento (*linkage*) do RHC com o Sistema de Informações sobre Mortalidade (SIM) seria a forma mais robusta de validar a situação vital.
+
+## Tábuas de mortalidade e mortalidade por outras causas
+
+A sobrevida líquida assume que a mortalidade por outras causas dos pacientes é igual à da população geral de mesma idade, sexo e ano. Três aspectos dessa hipótese merecem atenção:
+
+1. **Nível socioeconômico.** Pacientes do setor privado têm escolaridade muito mais alta e, provavelmente, menor mortalidade por outras causas do que a média da população. Como foi usada a mesma tábua (população geral) para os dois setores, a sobrevida líquida do setor privado tende a ser **superestimada** e a do SUS, possivelmente, subestimada [@ellis2014lifetables]. Estimativas acima de 100% no setor privado em estádios iniciais (@fig-ns-estadio) e a sobrevida em câncer de mama superior à de todos os países de referência são indícios desse viés. Parte da diferença entre os setores pode, portanto, refletir diferenças de mortalidade geral, e não apenas de mortalidade pelo câncer. O SEER, por exemplo, usa tábuas ajustadas por nível socioeconômico. Tábuas por escolaridade ou por município de residência permitiriam uma análise de sensibilidade.
+2. **Abrangência geográfica.** Foram usadas tábuas nacionais, e não do estado de São Paulo, cuja mortalidade geral é inferior à média do país. Isso superestima a mortalidade esperada e, portanto, a sobrevida líquida dos dois setores, o que afeta principalmente a comparação internacional.
+3. **Período coberto.** As tábuas disponíveis cobrem `r r$periodo_tabuas[1]`-`r r$periodo_tabuas[2]`, enquanto o seguimento se estende de 2015 a `r format(r$periodo_seg[2], "%Y")`. Na análise de sensibilidade com extensão explícita das tábuas (@sec-anexo-sens), as estimativas variaram no máximo `r dec(100 * max(abs(sens$dif)), 1)` p.p., sem alterar nenhuma conclusão. As tábuas também podem não refletir integralmente o excesso de mortalidade da pandemia de covid-19 em 2020-2021, o que levaria a atribuir ao câncer parte das mortes por covid-19 --- efeito que atinge os dois setores.
+
+A faixa etária aberta da tábua (80 anos ou mais) aplica uma única taxa de mortalidade a pacientes de 80 a 89 anos, o que é uma aproximação.
+
+## Estadiamento
+
+Foram excluídos os casos sem estádio definido (X, Y ou sem informação), que representaram `r pct(val(sem_estadio, grupo == "Público", col = "p"))` dos casos do SUS e `r pct(val(sem_estadio, grupo == "Privado", col = "p"))` do setor privado (@tbl-anexo-estadio-bruto). Se esses casos tiverem prognóstico diferente dos estadiados, as estimativas podem ser afetadas. Além disso, o estádio registrado é o clínico agrupado, que pode diferir do patológico, e a análise por estádio não foi padronizada por idade.
+
+## Comparabilidade internacional
+
+- **Método**: as estimativas do SEER são de sobrevida relativa não padronizada por idade, e não de sobrevida líquida padronizada; para o mesmo conjunto de pacientes, as duas medidas tendem a ser próximas, mas não idênticas.
+- **Período**: SEER 2016-2022 *vs.* 2015-2019 no Brasil e no Nordcan.
+- **Próstata**: no Brasil, foram excluídos homens com 80 anos ou mais e utilizado um esquema de pesos adaptado, diferente do ICSS padrão usado pelo Nordcan. Além disso, a sobrevida no câncer de próstata é muito sensível à intensidade do rastreamento com PSA em cada país.
+- **Estádio 0**: tumores *in situ* foram excluídos no Brasil, como nas estatísticas internacionais de tumores invasivos.
+
+## Tamanho amostral e confundimento
+
+O setor privado tem número de casos bem menor, o que resulta em intervalos de confiança mais amplos, especialmente no câncer de colo do útero. Por fim, trata-se de um estudo **descritivo**: as diferenças observadas não foram ajustadas por comorbidades, tipo histológico, tratamento recebido, tempo até o tratamento ou condições socioeconômicas individuais, e não devem ser interpretadas como o efeito causal do setor de atendimento.
+
+```{r}
+#| label: tbl-seguimento
+#| tbl-cap: "Seguimento na coorte da sobrevida líquida, por setor e câncer."
+r$seguimento |>
+  mutate(p_censurados_antes_5a = pct(p_censurados_antes_5a),
+         mediana_seg_vivos = dec(mediana_seg_vivos, 0),
+         across(c(n, obitos, obitos_5a, censurados_antes_5a), num)) |>
+  select(grupo, cancer, n, obitos_5a, censurados_antes_5a, p_censurados_antes_5a, mediana_seg_vivos) |>
+  gt(groupname_col = "grupo") |>
+  cols_label(cancer = "Câncer", n = "Pacientes", obitos_5a = "Óbitos em 5 anos",
+             censurados_antes_5a = "Censurados vivos antes de 5 anos",
+             p_censurados_antes_5a = "%",
+             mediana_seg_vivos = "Mediana de seguimento dos vivos (meses)") |>
+  cols_align("right", -c(grupo, cancer)) |>
+  tab_options(table.font.size = px(12), column_labels.font.weight = "bold",
+              row_group.font.weight = "bold")
+```
