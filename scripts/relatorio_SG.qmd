@@ -1,0 +1,2158 @@
+---
+title: "Análise de Sobrevida Global"
+subtitle: "Público x Privado"
+format: html
+author: Nelson Teich e André Pinto
+date: 09-10-2026
+lang: pt
+---
+
+```{r}
+#| echo: false
+#| include: false
+
+options(scipen = 999)
+
+library(tidyverse)
+library(lubridate)
+library(forestmodel)
+library(survival)
+library(survminer)
+library(knitr)
+library(kableExtra)
+library(tableone)
+library(gtsummary)
+
+
+
+```
+
+```{r}
+#| echo: false
+#| include: false
+#| cache: true
+
+rhc = foreign::read.dbf("C:\\Users\\andre\\OneDrive - FUNDACAO PIO XII\\01_base_dados\\RHC_FOSP\\FOSP_dados_RHC_2026_04\\RHC_2000_2025_GERAL.DBF")
+
+```
+
+# Medodologia
+
+Os dados utilizados neste estudo foram obtidos a partir dos Registro Hospitalar de Câncer (RHC) reunidos pela Fundação Oncocentro de São Paulo (FOSP). Para a análise de sobrevida, foram incluídos casos de cânceres mama, colo do útero, próstata, colorretal e pulmão com diagnóstico de câncer realizado entre 2015 e 2019, garantindo potencial de seguimento mínimo de cinco anos. Foram excluidos os casos sem estadio definido (X e Y)
+
+Foram selecionadas as variáveis necessárias para a análise de sobrevida, incluindo data do diagnóstico, grupo topográfico do tumor, estadiamento clínico, situação do paciente na última atualização do registro, data da última informação de acompanhamento e categoria de atendimento (Sistema Único de Saúde ou saúde suplementar). Essas informações foram utilizadas para estimar a sobrevida global em cinco anos e comparar os resultados entre as categorias de atendimento. As análises foram realizadas no software R (Versão 4.5.1).
+
+\newpage
+
+# Resultados
+```{r}
+#| echo: false
+#| include: false
+
+
+dados_surv <- rhc |> filter(ANODIAG >= 2015, ANODIAG <= 2019, IDADE >= 15 & IDADE < 90) |>
+  select(
+    DTDIAG,
+    Idade = IDADE,
+    ESCOLARI,
+    SEXO,
+    FAIXAETAR,
+    TOPOGRUP,
+    ECGRUP,
+    ULTINFO,
+    DTULTINFO,
+    DSCINST,
+    CATEATEND,
+    HABILITACAO = HABIT11
+  ) |>
+  mutate(
+    DTULTINFO        = as.Date(DTULTINFO),
+
+    # Reclassificação do evento sobrevida cancer-específico
+    evento_SG = case_when( #global
+      ULTINFO %in% c(
+        "1", # - VIVO, COM CÂNCER",
+        "2" #- VIVO, SOE"
+      ) ~ 0,
+
+      ULTINFO %in% c(
+        "3", #OBITO POR CANCER",
+        "4" #OBITO POR OUTRAS CAUSAS, SOE"
+      ) ~ 1,
+
+      TRUE ~ NA_real_
+    ),
+    evento2 = case_when( #cancer específica
+      ULTINFO %in% c(
+        "1", # - VIVO, COM CÂNCER",
+        "2", # - VIVO, SOE"
+        "4" # OBITO POR OUTRAS CAUSAS, SOE"
+      ) ~ 0,
+
+      ULTINFO %in% c(
+        "3" #OBITO POR CANCER",
+      ) ~ 1,
+      TRUE ~ NA_real_
+    ),
+    CATEATEND = case_when( 
+      CATEATEND %in% c(1, 3) ~ 'Privado', 
+      CATEATEND == 2 ~ 'Público',
+      TRUE ~ NA_character_
+    ),
+    # Tempo de sobrevida em meses
+    tempo_sobrevida = as.numeric(
+      DTULTINFO - DTDIAG
+    ) / 30.44,
+    ECGRUP = factor(ECGRUP)
+  ) |>
+  filter(
+    !is.na(evento_SG),
+    !is.na(evento2),
+    !is.na(tempo_sobrevida),
+    tempo_sobrevida >= 0,
+    ECGRUP %in% c("0","I", "II", "III", 'IV'),
+  ) |> filter(TOPOGRUP %in% c('C50','C53','C61','C18','C19','C20','C34'))
+
+```
+
+### Tabelas resumo
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+dados_surv <- dados_surv |>
+  mutate(
+    Cancer = case_when(
+      TOPOGRUP == "C50" ~ "Mama",
+      TOPOGRUP == "C53" ~ "Colo do útero",
+      TOPOGRUP == "C61" ~ "Próstata",
+      TOPOGRUP %in% c("C18", "C19", "C20") ~ "Colorretal",
+      TOPOGRUP == "C34" ~ "Pulmão",
+      TRUE ~ NA_character_
+    ),Escolaridade = case_when(
+                      ESCOLARI == 1 ~ "Analfabeto",
+                      ESCOLARI == 2 ~ "Ensino Fundamental Incompleto",
+                      ESCOLARI == 3 ~ "Ensino Fundamental Completo",
+                      ESCOLARI == 4 ~ "Ensino Médio",
+                      ESCOLARI == 5 ~ "Superior",
+                      ESCOLARI == 9 ~ "Sem Informação",
+                      TRUE ~ NA_character_
+                    ), Sexo = case_when(
+                      SEXO == 1 ~ "Masculino",
+                      SEXO == 2 ~ "Feminino",
+                      TRUE ~ NA_character_
+                    ),
+    Cancer = factor(
+      Cancer,
+      levels = c(
+        "Mama",
+        "Colo do útero",
+        "Próstata",
+        "Colorretal",
+        "Pulmão"
+      )
+    )
+  )
+
+```
+
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+vars <- c('IDADE','Escolaridade','Sexo','FAIXAETAR')
+
+factorVars <- c('Escolaridade','Sexo','FAIXAETAR')
+
+tab1 <- CreateTableOne(
+vars = vars,
+  strata = "CATEATEND",
+  factorVars = factorVars,
+  data = dados_surv)
+
+kable(
+  print(tab1, quote = FALSE, noSpaces = TRUE, printToggle = FALSE),
+  format = "html",
+  align = c("r", "c", "c"),
+  caption = "Tabela 1. Dados sociodemográficos dos pacientes."
+)
+
+```
+
+![Figura 1](sexo_2026-08-16.jpeg){fig-align="center" width="100%"}
+
+![Figura 2](escolaridade_2026-08-16.jpeg){fig-align="center" width="100%"}
+
+![Figura 3](faixa_etaria_2026-08-16.jpeg){fig-align="center" width="100%"}
+
+\newpage
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND + Cancer,
+                        data = dados_surv)
+
+
+s <- summary(modelo, times = 60)
+
+tab2 <- data.frame(
+  estrata = s$strata,
+  surv = s$surv,
+  lower = s$lower,
+  upper = s$upper
+) |>
+  tidyr::extract(
+    estrata,
+    into = c("Atendimento", "Cancer"),
+    regex = "CATEATEND=(.*), Cancer=(.*)"
+  ) |>
+  mutate(
+    Sobrevida = sprintf("%.1f%% (%.1f–%.1f)",
+                        surv*100,
+                        lower*100,
+                        upper*100)
+  ) |>
+  select(Cancer, Atendimento, Sobrevida) |>
+  pivot_wider(
+    names_from = Atendimento,
+    values_from = Sobrevida
+  )
+
+
+tab2 |>
+  kable(
+    format = "html",   # use "latex" se o relatório for PDF
+    booktabs = TRUE,
+    align = c("l", "c", "c"),
+    col.names = c("Tipo de câncer", "Privado", "Público"),
+    caption = "Tabela 2. Sobrevida global em 5 anos por tipo de câncer e categoria de atendimento (IC 95%) com todos estadios"
+  ) |>
+  kable_styling(
+    full_width = FALSE,
+    bootstrap_options = c("striped", "hover", "condensed")
+  )|>
+  row_spec(0, bold = TRUE) |>
+  column_spec(1, width = "6cm")
+
+```
+
+![Figura 4](sobrevida_2026-09-10.jpeg){fig-align="center" width="100%"}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND + Cancer,
+                        data = dados_surv |> filter(ECGRUP != 0))
+
+
+s <- summary(modelo, times = 60)
+
+tab2 <- data.frame(
+  estrata = s$strata,
+  surv = s$surv,
+  lower = s$lower,
+  upper = s$upper
+) |>
+  tidyr::extract(
+    estrata,
+    into = c("Atendimento", "Cancer"),
+    regex = "CATEATEND=(.*), Cancer=(.*)"
+  ) |>
+  mutate(
+    Sobrevida = sprintf("%.1f%% (%.1f–%.1f)",
+                        surv*100,
+                        lower*100,
+                        upper*100)
+  ) |>
+  select(Cancer, Atendimento, Sobrevida) |>
+  pivot_wider(
+    names_from = Atendimento,
+    values_from = Sobrevida
+  )
+
+
+tab2 |>
+  kable(
+    format = "html",   # use "latex" se o relatório for PDF
+    booktabs = TRUE,
+    align = c("l", "c", "c"),
+    col.names = c("Tipo de câncer", "Privado", "Público"),
+    caption = "Tabela 3. Sobrevida global em 5 anos por tipo de câncer e categoria de atendimento (IC 95%) sem o estadio O"
+  ) |>
+  kable_styling(
+    full_width = FALSE,
+    bootstrap_options = c("striped", "hover", "condensed")
+  )|>
+  row_spec(0, bold = TRUE) |>
+  column_spec(1, width = "6cm")
+
+```
+
+\newpage
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+dados_surv |> filter(Cancer %in% c('Mama','Colo do útero','Próstata'), !ECGRUP %in% c("X", "Y")) |> 
+  select(Cancer, Estadio = ECGRUP, CATEATEND) |>
+  tbl_strata(
+    strata = Cancer,
+    .tbl_fun = ~ .x |>
+      tbl_summary(
+        by = CATEATEND,
+        include = Estadio,
+        statistic = all_categorical() ~ "{n} ({p}%)",
+        missing = "no"
+      )
+  ) |>
+  as_gt()
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+dados_surv |> filter(Cancer %in% c('Colorretal','Pulmão'), !ECGRUP %in% c("X", "Y")) |> 
+  select(Cancer, Estadio = ECGRUP, CATEATEND) |>
+  tbl_strata(
+    strata = Cancer,
+    .tbl_fun = ~ .x |>
+      tbl_summary(
+        by = CATEATEND,
+        include = Estadio,
+        statistic = all_categorical() ~ "{n} ({p}%)",
+        missing = "no"
+      )
+  ) |>
+  as_gt()
+
+```
+
+![Figura 5](estadio_2026-08-16.jpeg){fig-align="center" width="100%"}
+
+\newpage
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+dados_surv |> filter(Cancer %in% c('Mama','Colo do útero','Próstata'), !ECGRUP %in% c(0, "X", "Y")) |> 
+  select(Cancer, Estadio = ECGRUP, CATEATEND) |>
+  tbl_strata(
+    strata = Cancer,
+    .tbl_fun = ~ .x |>
+      tbl_summary(
+        by = CATEATEND,
+        include = Estadio,
+        statistic = all_categorical() ~ "{n} ({p}%)",
+        missing = "no"
+      )
+  ) |>
+  as_gt()
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+dados_surv |> filter(Cancer %in% c('Colorretal','Pulmão'), !ECGRUP %in% c(0, "X", "Y")) |> 
+  select(Cancer, Estadio = ECGRUP, CATEATEND) |>
+  tbl_strata(
+    strata = Cancer,
+    .tbl_fun = ~ .x |>
+      tbl_summary(
+        by = CATEATEND,
+        include = Estadio,
+        statistic = all_categorical() ~ "{n} ({p}%)",
+        missing = "no"
+      )
+  ) |>
+  as_gt()
+
+```
+
+
+\newpage
+
+## Câncer de Mama
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+local <- c('C50')
+
+vars <- c('IDADE','Escolaridade','Sexo','FAIXAETAR')
+
+factorVars <- c('Escolaridade','Sexo','FAIXAETAR')
+
+tab1 <- CreateTableOne(
+vars = vars,
+  strata = "CATEATEND",
+  factorVars = factorVars,
+  data = dados_surv |> filter(TOPOGRUP %in% local))
+
+kable(
+  print(tab1, quote = FALSE, noSpaces = TRUE, printToggle = FALSE),
+  format = "html",
+  align = c("r", "c", "c"),
+  caption = "Tabela 4. Dados sociodemográficos dos pacientes."
+)
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+
+
+dados_filtrados = dados_surv |> filter(TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Todos os estadio"),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+estadio <- c('I','II','III','IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' , ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+estadio <- c('0')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+estadio <- c('I')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+estadio <- c('II')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+estadio <- c('III')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Mama"
+local <- c('C50')
+estadio <- c('IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+\newpage
+
+## Câncer de Próstata
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+local <- c('C61')
+
+vars <- c('IDADE','Escolaridade','Sexo','FAIXAETAR')
+
+factorVars <- c('Escolaridade','Sexo','FAIXAETAR')
+
+tab1 <- CreateTableOne(
+vars = vars,
+  strata = "CATEATEND",
+  factorVars = factorVars,
+  data = dados_surv |> filter(TOPOGRUP %in% local))
+
+kable(
+  print(tab1, quote = FALSE, noSpaces = TRUE, printToggle = FALSE),
+  format = "html",
+  align = c("r", "c", "c"),
+  caption = "Tabela 5. Dados sociodemográficos dos pacientes."
+)
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Próstata"
+local <- c('C61')
+
+
+dados_filtrados = dados_surv |> filter(TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Todos os estadio"),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Próstata"
+local <- c('C61')
+estadio <- c('I','II','III','IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' , ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Próstata"
+local <- c('C61')
+estadio <- c('I')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Próstata"
+local <- c('C61')
+estadio <- c('II')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Próstata"
+local <- c('C61')
+estadio <- c('III')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Próstata"
+local <- c('C61')
+estadio <- c('IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+\newpage
+
+## Câncer do Colo do Útero
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+local <- c('C53')
+
+vars <- c('IDADE','Escolaridade','Sexo','FAIXAETAR')
+
+factorVars <- c('Escolaridade','Sexo','FAIXAETAR')
+
+tab1 <- CreateTableOne(
+vars = vars,
+  strata = "CATEATEND",
+  factorVars = factorVars,
+  data = dados_surv |> filter(TOPOGRUP %in% local))
+
+kable(
+  print(tab1, quote = FALSE, noSpaces = TRUE, printToggle = FALSE),
+  format = "html",
+  align = c("r", "c", "c"),
+  caption = "Tabela 6. Dados sociodemográficos dos pacientes."
+)
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+
+
+dados_filtrados = dados_surv |> filter(TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Todos os estadio"),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+estadio <- c('I','II','III','IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' , ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+estadio <- c('0')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+estadio <- c('I')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+estadio <- c('II')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+estadio <- c('III')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colo do Útero"
+local <- c('C53')
+estadio <- c('IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+\newpage
+
+## Câncer Colorretal
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+local <- c('C18','C19','C20')
+
+vars <- c('IDADE','Escolaridade','Sexo','FAIXAETAR')
+
+factorVars <- c('Escolaridade','Sexo','FAIXAETAR')
+
+tab1 <- CreateTableOne(
+vars = vars,
+  strata = "CATEATEND",
+  factorVars = factorVars,
+  data = dados_surv |> filter(TOPOGRUP %in% local))
+
+kable(
+  print(tab1, quote = FALSE, noSpaces = TRUE, printToggle = FALSE),
+  format = "html",
+  align = c("r", "c", "c"),
+  caption = "Tabela 7. Dados sociodemográficos dos pacientes."
+)
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colorretal"
+local <- c('C18','C19','C20')
+
+
+dados_filtrados = dados_surv |> filter(TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Todos os estadio"),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colorretal"
+local <- c('C18','C19','C20')
+estadio <- c('I','II','III','IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' , ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colorretal"
+local <- c('C18','C19','C20')
+estadio <- c('0')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Colorretal"
+local <- c('C18','C19','C20')
+estadio <- c('I')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer Colorretal"
+local <- c('C18','C19','C20')
+estadio <- c('II')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer Colorretal"
+local <- c('C18','C19','C20')
+estadio <- c('III')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer Colorretal"
+local <- c('C18','C19','C20')
+estadio <- c('IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+\newpage
+
+## Câncer de Pulmão
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+local <- c('C34')
+
+vars <- c('IDADE','Escolaridade','Sexo','FAIXAETAR')
+
+factorVars <- c('Escolaridade','Sexo','FAIXAETAR')
+
+tab1 <- CreateTableOne(
+vars = vars,
+  strata = "CATEATEND",
+  factorVars = factorVars,
+  data = dados_surv |> filter(TOPOGRUP %in% local))
+
+kable(
+  print(tab1, quote = FALSE, noSpaces = TRUE, printToggle = FALSE),
+  format = "html",
+  align = c("r", "c", "c"),
+  caption = "Tabela 8. Dados sociodemográficos dos pacientes."
+)
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+
+
+dados_filtrados = dados_surv |> filter(TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Todos os estadio"),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+estadio <- c('I','II','III','IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"Estadio", paste(estadio,collapse = ' , ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+estadio <- c('0')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+estadio <- c('I')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+estadio <- c('II')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+estadio <- c('III')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| out.width: 100%
+#| fig.asp: 0.7
+#| fig.width: 12.0
+#| fig-align: left
+
+
+nome_local <- "Câncer de Pulmão"
+local <- c('C34')
+estadio <- c('IV')
+
+
+dados_filtrados = dados_surv |> filter(ECGRUP %in% estadio, TOPOGRUP %in% local)
+
+modelo = survfit(Surv(time = tempo_sobrevida, event = evento_SG) ~ CATEATEND,
+                        data = dados_filtrados )
+
+names(modelo$strata) <- gsub("CATEATEND=", "", names(modelo$strata))
+
+ggsurvplot(modelo,
+  title = "Sobrevida Global",
+  font.title = c(16),
+  subtitle = paste(nome_local,"- Estadio", paste(estadio,collapse = ' e ')),
+  font.subtitle = c(16),
+  #legend = c(0.7,0.9),
+  legend.title = "",
+  font.legend = list(size = 16, color = "black"),
+  caption = paste0('Fonte: FOSP (casos diagnosticados entre 2015 e 2019)'),
+  font.caption = c(10),
+  ylab = "Probabilidade de sobrevida",
+  xlab = "Tempo (meses)",
+  xlim = c(0, 72), # Limite do tempo (até 5 anos)
+  break.time.by = 12, # Intervalo de tempo no gráfico
+  surv.median.line = "hv",
+  pval = TRUE,
+  risk.table = TRUE,
+  pval.method = TRUE,
+  surv.scale="percent",
+  palette =  c('#439f0d',"#1564C4","#e41360"),
+  ggtheme = theme_survminer())
+
+```

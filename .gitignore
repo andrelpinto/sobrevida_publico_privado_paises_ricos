@@ -1,0 +1,6 @@
+/.quarto/
+**/*.quarto_ipynb
+
+# Dados (contêm registros individuais do RHC) e produtos regeneráveis
+/dados/
+/output/
