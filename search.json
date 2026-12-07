@@ -1,0 +1,448 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Sobrevida por câncer no Brasil e em países de alta renda",
+    "section": "",
+    "text": "Sumário executivo\nEste relatório compara a sobrevida de pacientes com os cinco cânceres de maior relevância epidemiológica no Brasil (mama, colo do útero, próstata, colorretal e pulmão) atendidos pelo Sistema Único de Saúde (SUS) e pela saúde suplementar/particular, e situa esses resultados frente aos de países de alta renda (Estados Unidos e países nórdicos). A base de dados é o Registro Hospitalar de Câncer (RHC) do estado de São Paulo, consolidado pela Fundação Oncocentro de São Paulo (FOSP), com casos diagnosticados entre 2015 e 2019 e seguimento até 2026.\nA métrica principal é a sobrevida líquida em 5 anos padronizada por idade, estimada pelo método de Pohar-Perme — a mesma métrica usada pelo programa internacional CONCORD e pelo Nordcan, o que torna as comparações entre populações com expectativas de vida e estruturas etárias diferentes mais justas.",
+    "crumbs": [
+      "Sumário executivo"
+    ]
+  },
+  {
+    "objectID": "index.html#principais-achados",
+    "href": "index.html#principais-achados",
+    "title": "Sobrevida por câncer no Brasil e em países de alta renda",
+    "section": "Principais achados",
+    "text": "Principais achados\n\nPerfil dos pacientes. Foram analisados 129.244 casos (111.471 no SUS e 17.773 no setor privado). Os pacientes do setor privado têm escolaridade muito mais alta (ensino superior: 32% vs. 7% no SUS), indicando perfis socioeconômicos distintos.\nDiagnóstico mais precoce no setor privado. A proporção de casos diagnosticados nos estádios I-II é consistentemente maior no setor privado: mama 79% vs. 59%; colo do útero 75% vs. 50%; colorretal 45% vs. 40%; pulmão 33% vs. 16%.\nSobrevida líquida maior no setor privado para todos os cânceres. A diferença em 5 anos variou de 10,0 a 22,3 pontos percentuais (p.p.), com intervalos de confiança que não se sobrepõem em nenhum dos cinco cânceres (Tabela 1).\nA diferença persiste dentro de cada estádio. Em análise exploratória por estádio, a sobrevida do setor privado permanece superior à do SUS, sugerindo que, além do diagnóstico mais tardio, fatores ligados ao acesso e à qualidade do tratamento e às condições socioeconômicas dos pacientes contribuem para a desigualdade.\nComparação internacional. A sobrevida dos pacientes do SUS está abaixo da observada em todos os países de alta renda analisados para mama, colo do útero, colorretal e pulmão, com distâncias de 7 a 28 p.p.; na próstata, aproxima-se do limite inferior dos países nórdicos. A do setor privado é semelhante ou superior à desses países (no colo do útero, próxima ao limite inferior) — resultado que deve ser interpretado com cautela, pois a mortalidade esperada foi obtida da população geral brasileira e tende a superestimar a sobrevida líquida de pacientes de maior nível socioeconômico (ver Limitações).\n\n\n\n\n\nTabela 1: Sobrevida líquida em 5 anos padronizada por idade (IC 95%): SUS, setor privado e faixa observada nos países de alta renda.\n\n\n\n\n\n\n\n\n\nCâncer\nSUS\nPrivado\nDiferença (Privado − SUS)\nPaíses de alta renda¹\n\n\n\n\nMama\n77,3% (76,4–78,3)\n97,2% (94,5–98,6)\n+19,9 p.p.\n89,3% – 92,7%\n\n\nColo do útero\n49,1% (47,5–50,7)\n67,2% (58,5–74,5)\n+18,1 p.p.\n67,7% – 77,4%\n\n\nPróstata\n87,3% (86,6–88,1)\n97,3% (94,8–98,6)\n+10,0 p.p.\n87,0% – 98,2%\n\n\nColorretal\n52,8% (51,8–53,9)\n68,3% (65,4–70,9)\n+15,4 p.p.\n64,5% – 73,7%\n\n\nPulmão\n12,3% (11,5–13,2)\n34,6% (31,3–37,9)\n+22,3 p.p.\n17,4% – 34,1%\n\n\n\n¹ Menor e maior valor entre EUA (SEER), Dinamarca, Finlândia, Noruega, Suécia e Islândia (Nordcan), considerando os dois sexos quando aplicável.",
+    "crumbs": [
+      "Sumário executivo"
+    ]
+  },
+  {
+    "objectID": "index.html#mensagens-para-a-gestão",
+    "href": "index.html#mensagens-para-a-gestão",
+    "title": "Sobrevida por câncer no Brasil e em países de alta renda",
+    "section": "Mensagens para a gestão",
+    "text": "Mensagens para a gestão\n\nA desigualdade de sobrevida entre SUS e setor privado é grande e consistente, e se manifesta tanto no momento do diagnóstico (estádio) quanto no desfecho dentro de cada estádio.\nOs maiores ganhos potenciais estão nos cânceres em que o rastreamento e o diagnóstico precoce têm efeito comprovado (mama, colo do útero e colorretal), nos quais o SUS concentra uma fração muito maior de casos avançados.\nO setor privado de São Paulo alcança resultados comparáveis aos de sistemas de saúde de alta renda, o que mostra que esse patamar é atingível no contexto brasileiro; o desafio é estendê-lo à população atendida pelo SUS, que corresponde a cerca de 86% dos casos.\nOs resultados se referem a hospitais que notificam ao RHC de São Paulo e não representam necessariamente o país como um todo.",
+    "crumbs": [
+      "Sumário executivo"
+    ]
+  },
+  {
+    "objectID": "index.html#como-ler-este-relatório",
+    "href": "index.html#como-ler-este-relatório",
+    "title": "Sobrevida por câncer no Brasil e em países de alta renda",
+    "section": "Como ler este relatório",
+    "text": "Como ler este relatório\nO 1  Conceitos importantes apresenta os conceitos de sobrevida líquida e tábuas de mortalidade. O 2  Objetivo da análise define os objetivos e o 3  Metodologia detalha fontes, critérios de seleção e métodos estatísticos. Os resultados estão divididos em duas partes: a comparação entre SUS e setor privado (4  Brasil: público e privado) e a comparação com países de alta renda (5  Brasil e países de alta renda). O 6  Limitações discute as limitações, e o Anexo reúne curvas, tabelas complementares e análises de sensibilidade.",
+    "crumbs": [
+      "Sumário executivo"
+    ]
+  },
+  {
+    "objectID": "conceitos.html",
+    "href": "conceitos.html",
+    "title": "1  Conceitos importantes",
+    "section": "",
+    "text": "1.1 Medidas de sobrevida\nA sobrevida é o indicador mais utilizado para avaliar o desempenho dos serviços de saúde no cuidado oncológico, porque sintetiza, em um único número, o efeito combinado do momento do diagnóstico e da efetividade do tratamento (1). Há, porém, diferentes formas de medi-la, e a escolha da medida é decisiva quando se comparam populações com perfis de idade, sexo e mortalidade geral diferentes — como os pacientes do SUS e do setor privado, ou o Brasil e os países de alta renda.\nA Tabela 1.1 resume as principais medidas usadas neste relatório.\nTabela 1.1: Medidas de sobrevida utilizadas neste relatório.\n\n\n\n\n\n\n\n\n\nMedida\nO que mede\nDado necessário\nLimitação principal\n\n\n\n\nSobrevida global (bruta)\nProbabilidade de estar vivo após t anos, considerando óbitos por qualquer causa.\nData do diagnóstico, data do último contato e situação vital.\nMistura a mortalidade pelo câncer com a mortalidade por outras causas, que depende da idade e do perfil da população.\n\n\nSobrevida câncer-específica\nProbabilidade de não morrer pelo câncer até t anos, tratando óbitos por outras causas como censura.\nAlém do anterior, a causa do óbito.\nDepende da qualidade da informação sobre a causa do óbito, frequentemente imprecisa em registros.\n\n\nSobrevida relativa\nRazão entre a sobrevida observada dos pacientes e a sobrevida esperada de pessoas da população geral com mesma idade, sexo e ano.\nSituação vital e tábua de mortalidade da população geral.\nEstimadores clássicos (Ederer II) são viesados quando o risco de morte pelo câncer varia com a idade.\n\n\nSobrevida líquida (net survival)\nProbabilidade de sobreviver ao câncer até t anos em um cenário hipotético em que o câncer fosse a única causa possível de morte.\nSituação vital e tábua de mortalidade da população geral.\nÉ uma quantidade hipotética; depende de a tábua de mortalidade representar bem a mortalidade dos pacientes por outras causas.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conceitos importantes</span>"
+    ]
+  },
+  {
+    "objectID": "conceitos.html#sec-conceito-ns",
+    "href": "conceitos.html#sec-conceito-ns",
+    "title": "1  Conceitos importantes",
+    "section": "1.2 Sobrevida líquida (net survival)",
+    "text": "1.2 Sobrevida líquida (net survival)\nA sobrevida líquida é a probabilidade de um paciente sobreviver ao seu câncer até um determinado tempo após o diagnóstico, no cenário hipotético em que o câncer fosse a única causa possível de morte (2,3). Em outras palavras, ela remove da sobrevida observada a parcela de mortes que ocorreria de qualquer forma, por outras causas, mesmo que o paciente não tivesse câncer.\nEssa medida é obtida sem precisar conhecer a causa do óbito. A ideia central é decompor a força de mortalidade (ou hazard) observada nos pacientes em duas parcelas:\n\\[\n\\lambda_{\\text{observada}}(t) = \\lambda_{\\text{esperada}}(t) + \\lambda_{\\text{excesso}}(t)\n\\]\nem que \\(\\lambda_{\\text{esperada}}\\) é a mortalidade da população geral de mesma idade, sexo e ano calendário (obtida das tábuas de mortalidade) e \\(\\lambda_{\\text{excesso}}\\) é a mortalidade adicional atribuível ao câncer. A sobrevida líquida é a função de sobrevivência correspondente apenas ao excesso:\n\\[\nS_{\\text{líquida}}(t) = \\exp\\left(-\\int_0^t \\lambda_{\\text{excesso}}(u)\\,du\\right).\n\\]\nPor que essa medida é a mais adequada para os objetivos deste relatório?\n\nComparabilidade entre populações. Pacientes do SUS e do setor privado diferem em idade, sexo e, possivelmente, em mortalidade por outras causas. A sobrevida global penaliza grupos mais velhos, porque inclui óbitos por outras causas; a sobrevida líquida isola o efeito do câncer.\nIndependência da causa do óbito. Registros hospitalares frequentemente têm informação imprecisa sobre a causa da morte. A sobrevida líquida usa apenas a situação vital (vivo/morto).\nPadrão internacional. É a métrica adotada pelo programa CONCORD (1), pelo Nordcan (4) e por registros europeus, o que permite comparar o Brasil a outros países.\n\n\n\n\n\n\n\nNotaComo interpretar\n\n\n\nUma sobrevida líquida em 5 anos de 80% para câncer de mama significa que, se o câncer de mama fosse a única causa de morte possível, 80% das pacientes estariam vivas 5 anos após o diagnóstico. Equivalentemente, cerca de 20% morreriam por causa do câncer nesse período.\n\n\n\n1.2.1 Estimação: o estimador de Pohar-Perme\nO estimador clássico de sobrevida relativa (Ederer II) é viesado como estimador da sobrevida líquida, porque pacientes mais velhos — que têm maior mortalidade por outras causas — saem precocemente da coorte e, por isso, ficam sub-representados ao longo do seguimento (2,5). O estimador proposto por Pohar Perme, Stare e Estève (2012) corrige esse problema ponderando cada paciente, em cada instante, pelo inverso da sua probabilidade esperada de sobrevivência na população geral. Assim, um paciente de 85 anos que ainda está vivo “representa” também os pacientes de mesma idade que teriam morrido por outras causas. Esse estimador é consistente para a sobrevida líquida sob a hipótese de que a mortalidade por outras causas dos pacientes é bem descrita pela tábua de mortalidade (3).\n\n\n1.2.2 Padronização por idade\nComo a sobrevida ao câncer costuma diminuir com a idade, grupos com estruturas etárias diferentes não são diretamente comparáveis. A padronização por idade calcula a sobrevida líquida em cada faixa etária e faz uma média ponderada usando pesos fixos de uma população-padrão. Neste relatório, utilizam-se os pesos do International Cancer Survival Standard (ICSS) (6), os mesmos usados pelo CONCORD e pelo Nordcan. O resultado responde à pergunta: qual seria a sobrevida líquida de cada grupo se ambos tivessem a mesma distribuição etária de pacientes?",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conceitos importantes</span>"
+    ]
+  },
+  {
+    "objectID": "conceitos.html#sec-conceito-tabuas",
+    "href": "conceitos.html#sec-conceito-tabuas",
+    "title": "1  Conceitos importantes",
+    "section": "1.3 Tábuas de mortalidade",
+    "text": "1.3 Tábuas de mortalidade\nA tábua de mortalidade (ou tábua de vida) descreve, para uma população em um determinado ano, a probabilidade de morte em cada idade. No Brasil, as Tábuas Completas de Mortalidade são publicadas anualmente pelo IBGE, por sexo e idade simples de 0 a 80 anos ou mais (7).\nAs principais colunas de uma tábua completa são:\n\n\\(q_x\\): probabilidade de morte entre as idades exatas \\(x\\) e \\(x+1\\);\n\\(l_x\\): número de sobreviventes à idade exata \\(x\\) (de uma coorte hipotética de 100.000 nascidos vivos);\n\\(d_x\\): número de óbitos entre \\(x\\) e \\(x+1\\);\n\\(L_x\\): número de pessoas-ano vividas entre \\(x\\) e \\(x+1\\);\n\\(e_x\\): expectativa de vida à idade \\(x\\).\n\nPara a sobrevida líquida, a quantidade de interesse é a taxa central de mortalidade \\(m_x = d_x / L_x\\), que é a estimativa do hazard populacional usado como \\(\\lambda_{\\text{esperada}}\\). O uso de \\(m_x\\) (e não de \\(q_x\\)) é especialmente importante na faixa etária aberta (80 anos ou mais): nela, \\(q_x = 1\\) por construção da tábua (todos morrem em algum momento), o que não corresponde a uma taxa anual de mortalidade utilizável.\n\n\n\n\n\nFigura 1.1: Taxa central de mortalidade por idade e sexo, Brasil (IBGE). Escala logarítmica.\n\n\n\n\n\n\n\n\n\n\n\n\nTabela 1.2: Taxa central de mortalidade anual (por 1.000) em idades selecionadas e expectativa de vida ao nascer, Brasil, por sexo e ano da tábua.\n\n\n\n\n\n\n\n\n\nAno\ne0 (anos)\nm(40)\nm(60)\nm(70)\nm(80+)\n\n\n\n\nFeminino\n\n\n2017\n79,6\n1,5\n7,8\n18,9\n97,4\n\n\n2018\n79,9\n1,5\n7,6\n18,6\n96,5\n\n\n2019\n80,1\n1,5\n7,5\n18,3\n95,6\n\n\n2020\n80,3\n1,4\n7,4\n18,0\n94,8\n\n\nMasculino\n\n\n2017\n72,5\n3,5\n13,7\n30,0\n116,9\n\n\n2018\n72,8\n3,4\n13,5\n29,5\n116,0\n\n\n2019\n73,1\n3,3\n13,3\n29,1\n115,2\n\n\n2020\n73,3\n3,3\n13,1\n28,6\n114,4\n\n\n\n\n\n\n\n\n\n\nA Figura 1.1 mostra o padrão esperado: a mortalidade cresce de forma aproximadamente exponencial a partir dos 30 anos e é sistematicamente maior entre os homens. Como a mortalidade esperada de um paciente de 80 anos é dezenas de vezes maior do que a de um paciente de 40 anos, ignorar a mortalidade por outras causas (como faz a sobrevida global) distorce as comparações entre grupos com idades diferentes.\n\n\n\n\n\n\nImportanteHipótese fundamental\n\n\n\nA sobrevida líquida assume que a mortalidade por outras causas dos pacientes com câncer é igual à da população geral de mesma idade, sexo e ano. Se um grupo de pacientes tiver mortalidade geral diferente da média da população — por exemplo, pacientes de maior nível socioeconômico, que vivem mais — a sobrevida líquida desse grupo será superestimada. Essa questão é retomada no Capítulo 6.\n\n\n\n\n\n\n1. Allemani C, Matsuda T, Di Carlo V, et al. Global surveillance of trends in cancer survival 2000-14 (CONCORD-3): analysis of individual records for 37 513 025 patients diagnosed with one of 18 cancers from 322 population-based registries in 71 countries. The Lancet. 2018;391(10125):1023–75. doi:10.1016/S0140-6736(17)33326-3\n\n\n2. Pohar Perme M, Stare J, Estève J. On estimation in relative survival. Biometrics. 2012;68(1):113–20. doi:10.1111/j.1541-0420.2011.01640.x\n\n\n3. Pohar Perme M, Estève J, Rachet B. Analysing population-based cancer survival – settling the controversies. BMC Cancer. 2016;16:933. doi:10.1186/s12885-016-2967-9\n\n\n4. Engholm G, Ferlay J, Christensen N, et al. NORDCAN – a Nordic tool for cancer information, planning, quality control and research. Acta Oncologica. 2010;49(5):725–36. doi:10.3109/02841861003782017\n\n\n5. Rutherford MJ, Dickman PW, Lambert PC. Comparison of methods for calculating relative survival in population-based studies. Cancer Epidemiology. 2012;36(1):16–21. doi:10.1016/j.canep.2011.05.010\n\n\n6. Corazziari I, Quinn M, Capocaccia R. Standard cancer patient population for age standardising survival ratios. European Journal of Cancer. 2004;40(15):2307–16. doi:10.1016/j.ejca.2004.07.002\n\n\n7. Instituto Brasileiro de Geografia e Estatística. Tábuas completas de mortalidade para o Brasil: 2017, 2018, 2019 e 2020. Rio de Janeiro: https://ftp.ibge.gov.br/Tabuas_Completas_de_Mortalidade/; IBGE.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conceitos importantes</span>"
+    ]
+  },
+  {
+    "objectID": "objetivo.html",
+    "href": "objetivo.html",
+    "title": "2  Objetivo da análise",
+    "section": "",
+    "text": "2.1 Objetivo geral\nComparar a sobrevida em 5 anos de pacientes com câncer atendidos pelo Sistema Único de Saúde (SUS) e pelo setor privado (saúde suplementar e particular) no estado de São Paulo, e situar esses resultados frente aos observados em países de alta renda.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Objetivo da análise</span>"
+    ]
+  },
+  {
+    "objectID": "objetivo.html#objetivos-específicos",
+    "href": "objetivo.html#objetivos-específicos",
+    "title": "2  Objetivo da análise",
+    "section": "2.2 Objetivos específicos",
+    "text": "2.2 Objetivos específicos\n\nDescrever o perfil sociodemográfico (sexo, idade e escolaridade) dos pacientes atendidos pelo SUS e pelo setor privado.\nComparar a distribuição do estádio clínico ao diagnóstico entre os dois setores, para cada tipo de câncer, como indicador de acesso ao diagnóstico precoce.\nEstimar a sobrevida global e a sobrevida câncer-específica em 5 anos (Kaplan-Meier) por setor de atendimento e tipo de câncer.\nEstimar a sobrevida líquida em 5 anos padronizada por idade (Pohar-Perme, pesos ICSS) por setor de atendimento, tipo de câncer e sexo.\nComparar a sobrevida líquida dos dois setores com a de países de alta renda: Estados Unidos (SEER) e países nórdicos — Dinamarca, Finlândia, Islândia, Noruega e Suécia (Nordcan).",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Objetivo da análise</span>"
+    ]
+  },
+  {
+    "objectID": "objetivo.html#cânceres-analisados",
+    "href": "objetivo.html#cânceres-analisados",
+    "title": "2  Objetivo da análise",
+    "section": "2.3 Cânceres analisados",
+    "text": "2.3 Cânceres analisados\nForam selecionados cinco cânceres de grande relevância em saúde pública no Brasil (1), que juntos respondem por grande parte da carga de câncer no país e para os quais existem estratégias reconhecidas de rastreamento, diagnóstico precoce e tratamento:\n\n\n\nTabela 2.1: Cânceres incluídos na análise.\n\n\n\n\n\nCâncer\nCódigos CID-O-3 (topografia)\nSexo incluído\n\n\n\n\nMama\nC50\nAmbos (comparação internacional: feminino)\n\n\nColo do útero\nC53\nFeminino\n\n\nPróstata\nC61\nMasculino\n\n\nColorretal\nC18, C19, C20\nAmbos\n\n\nPulmão\nC34\nAmbos",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Objetivo da análise</span>"
+    ]
+  },
+  {
+    "objectID": "objetivo.html#pergunta-central",
+    "href": "objetivo.html#pergunta-central",
+    "title": "2  Objetivo da análise",
+    "section": "2.4 Pergunta central",
+    "text": "2.4 Pergunta central\n\nPacientes com câncer atendidos pelo SUS e pelo setor privado têm a mesma chance de sobreviver à doença? E quão distantes estão esses resultados dos alcançados por sistemas de saúde de países de alta renda?\n\n\n\n\n\n1. Instituto Nacional de Câncer. Estimativa 2023: incidência de câncer no Brasil. Rio de Janeiro: INCA; 2022.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Objetivo da análise</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html",
+    "href": "metodologia.html",
+    "title": "3  Metodologia",
+    "section": "",
+    "text": "3.1 Fonte de dados",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-fonte",
+    "href": "metodologia.html#sec-fonte",
+    "title": "3  Metodologia",
+    "section": "",
+    "text": "3.1.1 Registro Hospitalar de Câncer de São Paulo (RHC/FOSP)\nOs dados de pacientes foram obtidos do Registro Hospitalar de Câncer (RHC) consolidado pela Fundação Oncocentro de São Paulo (FOSP) (1), que reúne os casos atendidos em hospitais habilitados em oncologia no estado de São Paulo e em outros hospitais participantes. O RHC registra, para cada caso analítico, dados de identificação, sociodemográficos, do tumor (topografia, morfologia, estadiamento), do tratamento e do seguimento — incluindo a data da última informação e a situação vital do paciente nessa data. A base utilizada foi a versão de abril de 2026, com casos diagnosticados entre 2000 e 2025.\n\n\n3.1.2 Tábuas de mortalidade (IBGE)\nA mortalidade esperada da população geral foi obtida das Tábuas Completas de Mortalidade do IBGE para o Brasil (2), por sexo e idade simples, para os anos de 2017 a 2020.\n\n\n3.1.3 Referências internacionais\n\nEstados Unidos — SEER (3): sobrevida relativa em 5 anos de casos diagnosticados de 2016 a 2022 nos 21 registros do programa Surveillance, Epidemiology, and End Results (SEER 21, submissão de novembro de 2025), todas as idades e estádios, por sexo, obtida no SEER*Explorer.\nPaíses nórdicos — Nordcan 2.0 (4,5): sobrevida líquida (Pohar-Perme) em 5 anos padronizada por idade (ICSS) para casos diagnosticados de 2015 a 2019 na Dinamarca, Finlândia, Islândia, Noruega e Suécia, por sexo.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-delineamento",
+    "href": "metodologia.html#sec-delineamento",
+    "title": "3  Metodologia",
+    "section": "3.2 Delineamento e população",
+    "text": "3.2 Delineamento e população\nEstudo de coorte retrospectiva de base hospitalar. Foram incluídos casos analíticos de câncer de mama (C50), colo do útero (C53), próstata (C61), colorretal (C18-C20) e pulmão (C34) diagnosticados entre 1º de janeiro de 2015 e 31 de dezembro de 2019. Esse período garante a todos os pacientes um potencial de seguimento de pelo menos cinco anos até a data de extração da base, e corresponde ao período usado pelo Nordcan.\nO tempo de sobrevida foi definido como o intervalo entre a data do diagnóstico e a data da última informação. A situação vital na última informação foi classificada em: vivo com câncer, vivo sem outra especificação, óbito por câncer e óbito por outras causas.\nO setor de atendimento foi definido pela categoria de atendimento ao diagnóstico registrada no RHC: Público (SUS) ou Privado (convênio/saúde suplementar e particular).\n\n3.2.1 Critérios de exclusão\nForam excluídos sucessivamente: casos de câncer de próstata em mulheres e de colo do útero em homens (inconsistências); pacientes com menos de 15 ou 90 anos ou mais; casos sem estádio clínico definido (estádio X — não avaliado — ou Y — não se aplica — e sem informação); e casos com situação vital ou datas inválidas. Para a sobrevida líquida, foram também excluídos os tumores in situ (estádio 0), por não serem comparáveis às estatísticas internacionais, que se referem a tumores invasivos, e os casos de câncer de próstata em homens de 80 anos ou mais, faixa em que o diagnóstico é fortemente influenciado por práticas de rastreamento e a estimativa é instável. A Tabela 3.1 apresenta o fluxo de seleção.\n\n\n\n\nTabela 3.1: Fluxo de seleção dos casos.\n\n\n\n\n\n\n\n\n\nEtapa\nCasos restantes\nExcluídos na etapa\n\n\n\n\nCasos extraídos do RHC/FOSP (2015-2019; mama, colo do útero, próstata, colorretal e pulmão)\n136.670\n\n\n\nCom categoria de atendimento informada\n136.670\n0\n\n\nIdade entre 15 e 89 anos\n136.073\n597\n\n\nEstádio clínico definido (0, I, II, III ou IV)\n129.386\n6.687\n\n\nSituação vital e tempo de seguimento válidos (coorte descritiva)\n129.244\n142\n\n\nExcluído estádio 0 (in situ)\n118.573\n10.671\n\n\nExcluída próstata com 80 anos ou mais (coorte da sobrevida líquida)\n116.310\n2.263\n\n\n\n\n\n\n\n\n\n\nA coorte descritiva (penúltima etapa antes da exclusão do estádio 0) foi usada nas análises sociodemográficas, de estadiamento e de Kaplan-Meier; a coorte da sobrevida líquida (última etapa) foi usada nas estimativas de Pohar-Perme e na comparação internacional.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-met-ns",
+    "href": "metodologia.html#sec-met-ns",
+    "title": "3  Metodologia",
+    "section": "3.3 Sobrevida líquida",
+    "text": "3.3 Sobrevida líquida\nA sobrevida líquida em 5 anos foi estimada pelo estimador não-paramétrico de Pohar-Perme (6), conforme descrito na Seção 1.2, em intervalos mensais de seguimento (de 0 a 5 anos, em passos de 1/12 de ano). Os óbitos por qualquer causa foram considerados eventos; pacientes vivos na última informação foram censurados nessa data.\nAs estimativas foram padronizadas por idade pelo método direto, usando os pesos do International Cancer Survival Standard (7):\n\nICSS 1 para mama, colorretal e pulmão (cânceres cuja incidência aumenta com a idade);\nICSS 2 para colo do útero (incidência mais uniforme entre as idades);\num esquema adaptado para próstata, com faixas deslocadas para idades mais altas (&lt;55, 55-64, 65-74, 75-84, 85+), coerente com a exclusão de homens com 80 anos ou mais e com a distribuição etária desse câncer.\n\nAs faixas etárias usadas para mama, colorretal, pulmão e colo do útero foram &lt;45, 45-54, 55-64, 65-74 e 75+ anos. A Tabela 3.2 apresenta os pesos.\n\n\n\n\nTabela 3.2: Pesos de padronização por idade (proporção da população-padrão em cada faixa).\n\n\n\n\n\n\n\n\n\nEsquema\nFaixa 1\nFaixa 2\nFaixa 3\nFaixa 4\nFaixa 5\n\n\n\n\nICSS 1 (mama, colorretal, pulmão)\n&lt;45: 7,0%\n45-54: 12,0%\n55-64: 23,0%\n65-74: 29,0%\n75+: 29,0%\n\n\nICSS 2 (colo do útero)\n&lt;45: 28,0%\n45-54: 17,0%\n55-64: 21,0%\n65-74: 20,0%\n75+: 14,0%\n\n\nPróstata (adaptado)\n&lt;55: 19,0%\n55-64: 23,0%\n65-74: 29,0%\n75-84: 23,5%\n85+: 5,5%\n\n\n\n\n\n\n\n\n\n\nOs intervalos de confiança de 95% foram obtidos pelo método padrão do pacote popEpi, com transformação log(-log) da variância da sobrevida (8).",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-met-mortalidade",
+    "href": "metodologia.html#sec-met-mortalidade",
+    "title": "3  Metodologia",
+    "section": "3.4 Mortalidade populacional esperada",
+    "text": "3.4 Mortalidade populacional esperada\nA mortalidade esperada de cada paciente foi atribuída de acordo com sexo, idade atingida e ano calendário ao longo do seguimento, a partir das tábuas do IBGE. Usou-se a taxa central de mortalidade \\(m_x = d_x/L_x\\) como hazard populacional anual, inclusive na faixa etária aberta de 80 anos ou mais, na qual a probabilidade de morte \\(q_x\\) vale 1 por construção da tábua e não representa uma taxa anual.\nComo as tábuas disponíveis cobrem 2017 a 2020, e o seguimento dos pacientes se estende de 2015 a 2026, os anos sem tábua publicada utilizaram as taxas do ano mais próximo disponível. O impacto dessa aproximação foi avaliado em análise de sensibilidade, com extensão explícita das tábuas (2015-2016 com as taxas de 2017; 2021 em diante com as de 2020) (Seção A.7).\nO acompanhamento das idades e do tempo calendário durante o seguimento foi feito pela representação de diagrama de Lexis, com três escalas de tempo simultâneas: tempo desde o diagnóstico, idade atingida e período calendário (9).",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-met-km",
+    "href": "metodologia.html#sec-met-km",
+    "title": "3  Metodologia",
+    "section": "3.5 Estimador não-paramétrico",
+    "text": "3.5 Estimador não-paramétrico\nPara descrever a sobrevida observada, foram usadas as estimativas de Kaplan-Meier para:\n\nsobrevida global: evento = óbito por qualquer causa;\nsobrevida câncer-específica: evento = óbito por câncer, com óbitos por outras causas censurados.\n\nAs curvas foram comparadas pelo teste de log-rank. A sobrevida em 5 anos (60 meses) foi extraída das curvas, com intervalos de confiança de 95% (10). Essas medidas não são padronizadas por idade e foram estimadas para todos os estádios (0-IV) e excluindo o estádio 0 (I-IV), bem como por estádio.\nA sobrevida líquida também foi estimada de forma não padronizada por idade para cada combinação de setor, câncer e estádio, como análise exploratória do papel do estadiamento na diferença entre os setores.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-met-comparacoes",
+    "href": "metodologia.html#sec-met-comparacoes",
+    "title": "3  Metodologia",
+    "section": "3.6 Comparações",
+    "text": "3.6 Comparações\n\nSUS vs. setor privado: as sobrevidas líquidas padronizadas em 5 anos e seus IC 95% foram comparadas para cada câncer e, quando aplicável, para cada sexo. A ausência de sobreposição dos intervalos de confiança foi interpretada como evidência de diferença. As distribuições de características sociodemográficas e de estádio foram comparadas pelo teste qui-quadrado de Pearson (variáveis categóricas) e de Wilcoxon (idade). Dado o grande tamanho da amostra, a relevância das diferenças foi avaliada principalmente por sua magnitude, e não pelo valor-p.\nBrasil vs. países de alta renda: as sobrevidas líquidas padronizadas do SUS e do setor privado, por sexo, foram apresentadas lado a lado com as estimativas publicadas do Nordcan e do SEER (Tabela 3.3). Não foram realizados testes formais, dado que as estimativas internacionais vêm de fontes, períodos e métodos parcialmente distintos.\n\n\n\n\n\nTabela 3.3: Características das fontes de dados usadas na comparação internacional.\n\n\n\n\n\n\n\n\n\nFonte\nAbrangência\nPeríodo de diagnóstico\nMedida\nPadronização\n\n\n\n\nRHC/FOSP (Brasil)\nHospitais oncológicos do estado de São Paulo (base hospitalar)\n2015-2019\nSobrevida líquida (Pohar-Perme)\nICSS\n\n\nNordcan 2.0\nRegistros nacionais de base populacional da Dinamarca, Finlândia, Islândia, Noruega e Suécia\n2015-2019\nSobrevida líquida (Pohar-Perme)\nICSS\n\n\nSEER 21 (EUA)\n21 registros de base populacional\n2016-2022\nSobrevida relativa (tábuas por nível socioeconômico)\nNão padronizada (todas as idades)",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "metodologia.html#sec-software",
+    "href": "metodologia.html#sec-software",
+    "title": "3  Metodologia",
+    "section": "3.7 Software",
+    "text": "3.7 Software\nAs análises foram realizadas no R version 4.5.1 (2025-06-13 ucrt) (11), com os pacotes popEpi (versão 0.5.0) para a sobrevida líquida (8), Epi para a estrutura de Lexis (9), survival para Kaplan-Meier e log-rank (10), tidyverse para manipulação de dados e gráficos, e gt/gtsummary para tabelas. Este relatório foi produzido com Quarto, de forma integralmente reprodutível a partir dos scripts listados no Seção A.10.\n\n\n\n\n1. Fundação Oncocentro de São Paulo. Registro Hospitalar de Câncer do Estado de São Paulo: base de dados 2000-2025 (versão abril de 2026). São Paulo: https://fosp.saude.sp.gov.br/.\n\n\n2. Instituto Brasileiro de Geografia e Estatística. Tábuas completas de mortalidade para o Brasil: 2017, 2018, 2019 e 2020. Rio de Janeiro: https://ftp.ibge.gov.br/Tabuas_Completas_de_Mortalidade/; IBGE.\n\n\n3. Surveillance Research Program, National Cancer Institute. SEER*Explorer: an interactive website for SEER cancer statistics – 5-year relative survival, 2016-2022, SEER 21. https://seer.cancer.gov/statistics-network/explorer/.\n\n\n4. Engholm G, Ferlay J, Christensen N, et al. NORDCAN – a Nordic tool for cancer information, planning, quality control and research. Acta Oncologica. 2010;49(5):725–36. doi:10.3109/02841861003782017\n\n\n5. Association of the Nordic Cancer Registries. NORDCAN 2.0: Cancer survival in the Nordic countries – survival tables, 2015-2019. https://nordcan.iarc.fr/.\n\n\n6. Pohar Perme M, Stare J, Estève J. On estimation in relative survival. Biometrics. 2012;68(1):113–20. doi:10.1111/j.1541-0420.2011.01640.x\n\n\n7. Corazziari I, Quinn M, Capocaccia R. Standard cancer patient population for age standardising survival ratios. European Journal of Cancer. 2004;40(15):2307–16. doi:10.1016/j.ejca.2004.07.002\n\n\n8. Miettinen J, Rantanen M, Seppä K. popEpi: Functions for Epidemiological Analysis using Population Data [Internet]. Disponível em: https://CRAN.R-project.org/package=popEpi\n\n\n9. Carstensen B, Plummer M, Laara E, Hills M. Epi: A Package for Statistical Analysis in Epidemiology [Internet]. Disponível em: https://CRAN.R-project.org/package=Epi\n\n\n10. Therneau TM. A Package for Survival Analysis in R [Internet]. Disponível em: https://CRAN.R-project.org/package=survival\n\n\n11. R Core Team. R: A Language and Environment for Statistical Computing [Internet]. Vienna, Austria: R Foundation for Statistical Computing; 2025. Disponível em: https://www.R-project.org/",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Metodologia</span>"
+    ]
+  },
+  {
+    "objectID": "resultados-brasil.html",
+    "href": "resultados-brasil.html",
+    "title": "4  Brasil: público e privado",
+    "section": "",
+    "text": "4.1 Dados sociodemográficos\nEste capítulo compara os pacientes atendidos pelo SUS e pelo setor privado quanto ao perfil sociodemográfico, ao estádio ao diagnóstico e à sobrevida. Foram analisados 129.244 casos, dos quais 111.471 (86,2%) atendidos pelo SUS e 17.773 (13,8%) pelo setor privado.\nA Tabela 4.1 resume as características dos pacientes. A idade mediana foi semelhante nos dois grupos (61 anos no SUS e 60 no setor privado), assim como a proporção de mulheres (58,2% e 60,7%, respectivamente). A diferença mais marcante está na escolaridade: 32,1% dos pacientes do setor privado tinham ensino superior, contra apenas 6,6% no SUS; no sentido oposto, 36,4% dos pacientes do SUS eram analfabetos ou tinham ensino fundamental incompleto, contra 6,0% no setor privado. A escolaridade estava sem informação para 19,8% dos pacientes do SUS e 32,6% do setor privado.\nA composição por tipo de câncer também difere: o câncer de mama corresponde a uma fração maior dos casos no setor privado, enquanto colo do útero, colorretal e pulmão têm peso relativo maior no SUS.\nTabela 4.1: Características sociodemográficas e clínicas dos pacientes por setor de atendimento (coorte descritiva, estádios 0-IV).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCaracterística\nPúblico\nN = 111.4711\nPrivado\nN = 17.7731\nTotal\nN = 129.2441\nValor-p2\n\n\n\n\nIdade (anos)\n61 (51–70)\n60 (49–69)\n61 (51–69)\n&lt;0,001\n\n\nFaixa etária\n\n\n\n\n\n\n&lt;0,001\n\n\n    15-29\n2.692 (2,4%)\n413 (2,3%)\n3.105 (2,4%)\n\n\n\n\n    30-39\n7.936 (7,1%)\n1.496 (8,4%)\n9.432 (7,3%)\n\n\n\n\n    40-49\n14.272 (12,8%)\n2.668 (15,0%)\n16.940 (13,1%)\n\n\n\n\n    50-59\n24.520 (22,0%)\n4.268 (24,0%)\n28.788 (22,3%)\n\n\n\n\n    60-69\n33.875 (30,4%)\n4.829 (27,2%)\n38.704 (29,9%)\n\n\n\n\n    70-79\n22.252 (20,0%)\n3.103 (17,5%)\n25.355 (19,6%)\n\n\n\n\n    80-89\n5.924 (5,3%)\n996 (5,6%)\n6.920 (5,4%)\n\n\n\n\nSexo\n\n\n\n\n\n\n&lt;0,001\n\n\n    Feminino\n64.896 (58,2%)\n10.780 (60,7%)\n75.676 (58,6%)\n\n\n\n\n    Masculino\n46.575 (41,8%)\n6.993 (39,3%)\n53.568 (41,4%)\n\n\n\n\nEscolaridade\n\n\n\n\n\n\n&lt;0,001\n\n\n    Analfabeto\n4.349 (3,9%)\n43 (0,2%)\n4.392 (3,4%)\n\n\n\n\n    Fundamental incompleto\n36.267 (32,5%)\n1.016 (5,7%)\n37.283 (28,8%)\n\n\n\n\n    Fundamental completo\n22.182 (19,9%)\n1.709 (9,6%)\n23.891 (18,5%)\n\n\n\n\n    Ensino médio\n19.189 (17,2%)\n3.489 (19,6%)\n22.678 (17,5%)\n\n\n\n\n    Superior\n7.404 (6,6%)\n5.714 (32,1%)\n13.118 (10,1%)\n\n\n\n\n    Sem informação\n22.080 (19,8%)\n5.802 (32,6%)\n27.882 (21,6%)\n\n\n\n\nTipo de câncer\n\n\n\n\n\n\n&lt;0,001\n\n\n    Mama\n37.754 (33,9%)\n7.624 (42,9%)\n45.378 (35,1%)\n\n\n\n\n    Colo do útero\n12.392 (11,1%)\n1.177 (6,6%)\n13.569 (10,5%)\n\n\n\n\n    Próstata\n28.839 (25,9%)\n4.691 (26,4%)\n33.530 (25,9%)\n\n\n\n\n    Colorretal\n20.764 (18,6%)\n2.803 (15,8%)\n23.567 (18,2%)\n\n\n\n\n    Pulmão\n11.722 (10,5%)\n1.478 (8,3%)\n13.200 (10,2%)\n\n\n\n\nEstádio clínico\n\n\n\n\n\n\n&lt;0,001\n\n\n    0\n8.600 (7,7%)\n2.071 (11,7%)\n10.671 (8,3%)\n\n\n\n\n    I\n17.099 (15,3%)\n4.405 (24,8%)\n21.504 (16,6%)\n\n\n\n\n    II\n36.037 (32,3%)\n6.188 (34,8%)\n42.225 (32,7%)\n\n\n\n\n    III\n25.926 (23,3%)\n2.988 (16,8%)\n28.914 (22,4%)\n\n\n\n\n    IV\n23.809 (21,4%)\n2.121 (11,9%)\n25.930 (20,1%)\n\n\n\n\nAno do diagnóstico\n\n\n\n\n\n\n&lt;0,001\n\n\n    2015\n21.850 (19,6%)\n4.391 (24,7%)\n26.241 (20,3%)\n\n\n\n\n    2016\n21.434 (19,2%)\n3.689 (20,8%)\n25.123 (19,4%)\n\n\n\n\n    2017\n21.914 (19,7%)\n3.253 (18,3%)\n25.167 (19,5%)\n\n\n\n\n    2018\n22.801 (20,5%)\n2.905 (16,3%)\n25.706 (19,9%)\n\n\n\n\n    2019\n23.472 (21,1%)\n3.535 (19,9%)\n27.007 (20,9%)\n\n\n\n\n\n1 Mediana (Q1–Q3); n (%)\n\n\n2 Teste de soma de postos de Wilcoxon; Teste qui-quadrado de independência\nFigura 4.1: Distribuição por sexo e setor de atendimento.\nFigura 4.2: Distribuição por faixa etária e setor de atendimento.\nFigura 4.3: Distribuição por escolaridade e setor de atendimento.",
+    "crumbs": [
+      "Resultados",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Brasil: público e privado</span>"
+    ]
+  },
+  {
+    "objectID": "resultados-brasil.html#sec-clinicos",
+    "href": "resultados-brasil.html#sec-clinicos",
+    "title": "4  Brasil: público e privado",
+    "section": "4.2 Dados clínicos",
+    "text": "4.2 Dados clínicos\n\n4.2.1 Estádio ao diagnóstico\nO estádio clínico ao diagnóstico é o principal determinante do prognóstico e um indicador direto do acesso ao diagnóstico precoce. A Figura 4.4 e a Tabela 4.2 mostram que, para todos os cinco cânceres, os pacientes do setor privado são diagnosticados em estádios mais iniciais. Considerando apenas os tumores invasivos (estádios I-IV), a proporção de casos em estádio I ou II foi:\n\nMama: 79% no setor privado vs. 59% no SUS; estádio IV em 5% vs. 13%.\nColo do útero: 75% vs. 50%; estádio IV em 11% vs. 21%.\nPróstata: 75% vs. 66%; estádio IV em 7% vs. 16%.\nColorretal: 45% vs. 40%; estádio IV em 23% vs. 29%.\nPulmão: 33% vs. 16%; estádio IV em 52% vs. 62%.\n\nChama atenção a elevada proporção de lesões in situ (estádio 0) de colo do útero no setor privado (63% dos casos estadiados, contra 44% no SUS), compatível com maior cobertura e efetividade do rastreamento citológico entre os pacientes do setor privado.\n\n\n\n\n\nFigura 4.4: Distribuição do estádio clínico por câncer e setor de atendimento (estádios 0-IV).\n\n\n\n\n\n\n\n\n\n\n\n\nTabela 4.2: Distribuição do estádio clínico por câncer e setor de atendimento: n (%).\n\n\n\n\n\n\n\n\n\nSetor\n0\nI\nII\nIII\nIV\n\n\n\n\nMama\n\n\nPúblico\n2.732 (7,2%)\n7.853 (20,8%)\n12.962 (34,3%)\n9.716 (25,7%)\n4.491 (11,9%)\n\n\nPrivado\n1.238 (16,2%)\n2.793 (36,6%)\n2.251 (29,5%)\n994 (13,0%)\n348 (4,6%)\n\n\nColo do útero\n\n\nPúblico\n5.481 (44,2%)\n1.830 (14,8%)\n1.642 (13,3%)\n1.961 (15,8%)\n1.478 (11,9%)\n\n\nPrivado\n741 (63,0%)\n210 (17,8%)\n116 (9,9%)\n64 (5,4%)\n46 (3,9%)\n\n\nPróstata\n\n\nPúblico\n0 (0,0%)\n3.908 (13,6%)\n14.993 (52,0%)\n5.202 (18,0%)\n4.736 (16,4%)\n\n\nPrivado\n0 (0,0%)\n449 (9,6%)\n3.071 (65,5%)\n826 (17,6%)\n345 (7,4%)\n\n\nColorretal\n\n\nPúblico\n364 (1,8%)\n2.416 (11,6%)\n5.683 (27,4%)\n6.484 (31,2%)\n5.817 (28,0%)\n\n\nPrivado\n77 (2,7%)\n580 (20,7%)\n646 (23,0%)\n875 (31,2%)\n625 (22,3%)\n\n\nPulmão\n\n\nPúblico\n23 (0,2%)\n1.092 (9,3%)\n757 (6,5%)\n2.563 (21,9%)\n7.287 (62,2%)\n\n\nPrivado\n15 (1,0%)\n373 (25,2%)\n104 (7,0%)\n229 (15,5%)\n757 (51,2%)\n\n\n\n\n\n\n\n\n\n\n\n\n4.2.2 Estádio ao diagnóstico (sem estádio 0)\nComo as lesões in situ (estádio 0) concentram-se em alguns cânceres e setores, sobretudo no colo do útero do setor privado, elas podem distorcer a comparação da distribuição de estádios. A Figura 4.5 e a Tabela 4.3 repetem a análise anterior restrita aos tumores invasivos (estádios I-IV), que é também a população usada nas análises de sobrevida. Foram excluídos 10.671 casos em estádio 0 (8.600 no SUS e 2.071 no setor privado).\nMesmo sem o estádio 0, o setor privado mantém maior proporção de diagnósticos em estádio I ou II e menor proporção em estádio IV para todos os cânceres:\n\nMama: estádio I-II em 79% no setor privado vs. 59% no SUS; estádio IV em 5% vs. 13%.\nColo do útero: 75% vs. 50%; estádio IV em 11% vs. 21%.\nPróstata: 75% vs. 66%; estádio IV em 7% vs. 16%.\nColorretal: 45% vs. 40%; estádio IV em 23% vs. 29%.\nPulmão: 33% vs. 16%; estádio IV em 52% vs. 62%.\n\n\n\n\n\n\nFigura 4.5: Distribuição do estádio clínico por câncer e setor de atendimento, excluindo o estádio 0 (estádios I-IV).\n\n\n\n\n\n\n\n\n\n\n\n\nTabela 4.3: Distribuição do estádio clínico por câncer e setor de atendimento, excluindo o estádio 0: n (%).\n\n\n\n\n\n\n\n\n\nSetor\nI\nII\nIII\nIV\n\n\n\n\nMama\n\n\nPúblico\n7.853 (22,4%)\n12.962 (37,0%)\n9.716 (27,7%)\n4.491 (12,8%)\n\n\nPrivado\n2.793 (43,7%)\n2.251 (35,2%)\n994 (15,6%)\n348 (5,4%)\n\n\nColo do útero\n\n\nPúblico\n1.830 (26,5%)\n1.642 (23,8%)\n1.961 (28,4%)\n1.478 (21,4%)\n\n\nPrivado\n210 (48,2%)\n116 (26,6%)\n64 (14,7%)\n46 (10,6%)\n\n\nPróstata\n\n\nPúblico\n3.908 (13,6%)\n14.993 (52,0%)\n5.202 (18,0%)\n4.736 (16,4%)\n\n\nPrivado\n449 (9,6%)\n3.071 (65,5%)\n826 (17,6%)\n345 (7,4%)\n\n\nColorretal\n\n\nPúblico\n2.416 (11,8%)\n5.683 (27,9%)\n6.484 (31,8%)\n5.817 (28,5%)\n\n\nPrivado\n580 (21,3%)\n646 (23,7%)\n875 (32,1%)\n625 (22,9%)\n\n\nPulmão\n\n\nPúblico\n1.092 (9,3%)\n757 (6,5%)\n2.563 (21,9%)\n7.287 (62,3%)\n\n\nPrivado\n373 (25,5%)\n104 (7,1%)\n229 (15,7%)\n757 (51,7%)\n\n\n\n\n\n\n\n\n\n\n\n\n4.2.3 Sobrevida observada (Kaplan-Meier)\nA Tabela 4.4 apresenta a sobrevida global e câncer-específica em 5 anos, sem ajuste por idade, para os tumores invasivos (estádios I-IV). Em todos os cânceres, ambas as medidas são superiores no setor privado. Por exemplo, a sobrevida global em 5 anos no câncer de mama foi de 88,0% no setor privado e 71,1% no SUS; no câncer de pulmão, 29,8% e 10,1%. As curvas completas estão no Seção A.1.\n\n\n\n\nTabela 4.4: Sobrevida global e câncer-específica em 5 anos (Kaplan-Meier, IC 95%), estádios I-IV.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCâncer\n\nGlobal\n\n\nCâncer-específica\n\n\n\nPúblico\nPrivado\nPúblico\nPrivado\n\n\n\n\nMama\n71,1% (70,6–71,6)\n88,0% (87,1–88,8)\n80,2% (79,8–80,7)\n94,2% (93,6–94,8)\n\n\nColo do útero\n49,7% (48,5–50,9)\n73,4% (69,2–77,9)\n59,2% (58,0–60,5)\n83,1% (79,4–86,9)\n\n\nPróstata\n76,2% (75,7–76,7)\n88,1% (87,2–89,1)\n88,8% (88,4–89,2)\n96,5% (95,9–97,1)\n\n\nColorretal\n46,9% (46,2–47,6)\n63,3% (61,5–65,2)\n58,9% (58,2–59,7)\n76,5% (74,8–78,2)\n\n\nPulmão\n10,1% (9,6–10,7)\n29,8% (27,5–32,3)\n16,4% (15,7–17,2)\n43,8% (41,1–46,7)\n\n\n\n\n\n\n\n\n\n\nA sobrevida global e a câncer-específica, entretanto, não são as medidas mais adequadas para a comparação entre os setores: a primeira é afetada pela mortalidade por outras causas, e a segunda depende da qualidade do registro da causa do óbito. Por isso, a comparação principal é feita pela sobrevida líquida padronizada por idade, apresentada a seguir. A versão com todos os estádios (incluindo o estádio 0) está na Tabela A.1.\n\n\n4.2.4 Sobrevida líquida padronizada por idade\nA Figura 4.6 e a Tabela 4.5 apresentam a principal medida de resultado deste relatório. A sobrevida líquida em 5 anos foi maior no setor privado em todos os cânceres, com intervalos de confiança sem sobreposição:\n\nMama: 97,2% (94,5–98,6) no setor privado vs. 77,3% (76,4–78,3) no SUS — diferença de 19,9 p.p.;\nColo do útero: 67,2% (58,5–74,5) vs. 49,1% (47,5–50,7) — 18,1 p.p.;\nPróstata: 97,3% (94,8–98,6) vs. 87,3% (86,6–88,1) — 10,0 p.p.;\nColorretal: 68,3% (65,4–70,9) vs. 52,8% (51,8–53,9) — 15,4 p.p.;\nPulmão: 34,6% (31,3–37,9) vs. 12,3% (11,5–13,2) — 22,3 p.p.\n\nAs maiores diferenças absolutas ocorrem nos cânceres de pulmão, mama e colo do útero. No câncer de pulmão, a sobrevida líquida no setor privado é quase três vezes a do SUS, o que reflete tanto a maior proporção de diagnósticos em estádio inicial quanto, provavelmente, diferenças no acesso a cirurgia, radioterapia e terapias sistêmicas modernas.\n\n\n\n\n\nFigura 4.6: Sobrevida líquida em 5 anos padronizada por idade (Pohar-Perme, ICSS), por câncer e setor de atendimento. Barras horizontais: IC 95%.\n\n\n\n\n\n\n\n\n\n\n\n\nTabela 4.5: Sobrevida líquida em 1 e 5 anos padronizada por idade (IC 95%), por câncer e setor de atendimento.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCâncer\n\n1 ano\n\n\n5 anos\n\nDiferença em 5 anos (p.p.)\n\n\nPúblico\nPrivado\nPúblico\nPrivado\n\n\n\n\nMama\n95,2% (94,7–95,6)\n99,7% (95,8–100,0)\n77,3% (76,4–78,3)\n97,2% (94,5–98,6)\n+19,9\n\n\nColo do útero\n79,5% (78,1–80,9)\n85,0% (77,1–90,3)\n49,1% (47,5–50,7)\n67,2% (58,5–74,5)\n+18,1\n\n\nPróstata\n93,2% (92,9–93,5)\n95,6% (95,1–96,1)\n87,3% (86,6–88,1)\n97,3% (94,8–98,6)\n+10,0\n\n\nColorretal\n80,3% (79,5–81,0)\n87,9% (85,8–89,6)\n52,8% (51,8–53,9)\n68,3% (65,4–70,9)\n+15,4\n\n\nPulmão\n42,3% (41,1–43,5)\n66,3% (62,9–69,5)\n12,3% (11,5–13,2)\n34,6% (31,3–37,9)\n+22,3\n\n\n\n\n\n\n\n\n\n\nA Figura 4.7 mostra a evolução da sobrevida líquida ao longo dos cinco anos após o diagnóstico. As curvas se separam já no primeiro ano — quando a mortalidade é dominada pelos casos diagnosticados em estádio avançado — e a distância aumenta até o quinto ano, exceto no câncer de pulmão, em que a diferença já é praticamente máxima ao final do primeiro ano.\n\n\n\n\n\nFigura 4.7: Curvas de sobrevida líquida padronizada por idade, por câncer e setor de atendimento (área sombreada: IC 95%).\n\n\n\n\n\n\n\n\n\n\n4.2.5 Sobrevida líquida por sexo\nA Tabela 4.6 apresenta a sobrevida líquida padronizada por sexo, que é a base da comparação internacional. A vantagem do setor privado se mantém em ambos os sexos. Nos cânceres colorretal e de pulmão, as mulheres apresentam sobrevida líquida maior do que os homens nos dois setores, padrão também observado internacionalmente. A estimativa de câncer de mama masculino no SUS é apresentada apenas a título descritivo (pequeno número de casos); no setor privado, o número de casos foi insuficiente para estimação.\n\n\n\n\nTabela 4.6: Sobrevida líquida em 5 anos padronizada por idade (IC 95%), por câncer, sexo e setor de atendimento.\n\n\n\n\n\n\n\n\n\nSexo\nSUS\nPrivado\n\n\n\n\nMama\n\n\nFeminino\n77,4% (76,4–78,3)\n97,1% (94,4–98,5)\n\n\nMasculino\n73,8% (63,7–81,5)\n—\n\n\nColo do útero\n\n\nFeminino\n49,1% (47,5–50,7)\n67,2% (58,5–74,5)\n\n\nPróstata\n\n\nMasculino\n87,3% (86,6–88,1)\n97,3% (94,8–98,6)\n\n\nColorretal\n\n\nFeminino\n55,0% (53,5–56,4)\n69,7% (65,7–73,4)\n\n\nMasculino\n50,9% (49,5–52,4)\n67,0% (62,8–70,7)\n\n\nPulmão\n\n\nFeminino\n14,7% (13,3–16,1)\n41,1% (36,0–46,0)\n\n\nMasculino\n10,4% (9,4–11,5)\n28,1% (23,9–32,5)\n\n\n\n\n\n\n\n\n\n\n\n\n4.2.6 O papel do estádio na diferença entre os setores\nPara avaliar se a vantagem do setor privado decorre apenas do diagnóstico mais precoce, a sobrevida líquida em 5 anos foi estimada separadamente por estádio (sem padronização por idade, por causa do menor número de casos em cada estrato). A Figura 4.8 mostra que a diferença persiste dentro de praticamente todos os estádios, inclusive nos mais avançados. No câncer de pulmão em estádio I, por exemplo, a sobrevida líquida foi de 79% no setor privado e 52% no SUS; no colorretal em estádio IV, 23% e 12%.\nEsse achado indica que o estádio explica apenas parte da desigualdade. Outros fatores plausíveis incluem o tempo entre o diagnóstico e o início do tratamento, o acesso a modalidades terapêuticas (cirurgia especializada, radioterapia, terapias-alvo e imunoterapia), a presença de comorbidades e as condições socioeconômicas dos pacientes — inclusive a menor mortalidade por outras causas no setor privado, que infla a sobrevida líquida desse grupo (ver Capítulo 6). Algumas estimativas do setor privado em estádios iniciais ultrapassam 100%, o que é possível no estimador de Pohar-Perme quando os pacientes têm mortalidade observada menor do que a esperada pela tábua da população geral, e reforça essa última hipótese.\n\n\n\n\n\nFigura 4.8: Sobrevida líquida em 5 anos por estádio, câncer e setor de atendimento (Pohar-Perme, não padronizada por idade; IC 95%). Valores acima de 100% foram truncados na exibição. Círculos vazados: estimativas instáveis (IC 95% com amplitude superior a 50 p.p., por pequeno número de óbitos), exibidas sem intervalo.",
+    "crumbs": [
+      "Resultados",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Brasil: público e privado</span>"
+    ]
+  },
+  {
+    "objectID": "resultados-brasil.html#síntese",
+    "href": "resultados-brasil.html#síntese",
+    "title": "4  Brasil: público e privado",
+    "section": "Síntese",
+    "text": "Síntese\n\nO setor privado atende uma população de escolaridade muito mais alta, com idade e distribuição por sexo semelhantes às do SUS.\nO diagnóstico é mais precoce no setor privado para todos os cânceres, com diferenças particularmente grandes em mama, colo do útero e pulmão.\nA sobrevida líquida em 5 anos é maior no setor privado em todos os cânceres, com diferenças de 10 a 22 p.p.\nA diferença persiste dentro de cada estádio, indicando que fatores além do momento do diagnóstico contribuem para a desigualdade.",
+    "crumbs": [
+      "Resultados",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Brasil: público e privado</span>"
+    ]
+  },
+  {
+    "objectID": "resultados-paises.html",
+    "href": "resultados-paises.html",
+    "title": "5  Brasil e países de alta renda",
+    "section": "",
+    "text": "5.1 Visão geral\nEste capítulo situa a sobrevida líquida em 5 anos dos pacientes do SUS e do setor privado de São Paulo frente às estimativas de seis países de alta renda: Estados Unidos (SEER) e os cinco países nórdicos (Nordcan). Todas as comparações são feitas por sexo, porque as estatísticas internacionais são publicadas dessa forma. Para o câncer de mama, apenas o sexo feminino é apresentado.\nFigura 5.1: Sobrevida líquida em 5 anos padronizada por idade: Brasil (SUS e setor privado, São Paulo, 2015-2019), Estados Unidos (SEER, 2016-2022) e países nórdicos (Nordcan, 2015-2019), por câncer e sexo. Barras: IC 95%.\nTabela 5.1: Sobrevida líquida em 5 anos (%) por câncer, sexo e país (IC 95%).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nBrasil (SP)\n\n\nPaíses de alta renda\n\n\n\nSUS\nPrivado\nEUA\nDinamarca\nFinlândia\nNoruega\nSuécia\nIslândia\n\n\n\n\nMama — feminino\n77,4 (76,4–78,3)\n97,1 (94,4–98,5)\n91,9 (91,8–92,1)\n90,8 (90,1–91,4)\n91,5 (90,8–92,1)\n90,9 (90,1–91,7)\n92,7 (92,2–93,1)\n89,3 (86,2–92,6)\n\n\nColo do útero — feminino\n49,1 (47,5–50,7)\n67,2 (58,5–74,5)\n68,8 (68,2–69,3)\n77,2 (74,9–79,6)\n67,7 (64,3–71,2)\n77,4 (75,0–79,9)\n75,2 (73,3–77,1)\n—\n\n\nPróstata — masculino\n87,3 (86,6–88,1)\n97,3 (94,8–98,6)\n98,2 (98,1–98,4)\n90,6 (89,8–91,5)\n94,1 (93,4–94,8)\n95,0 (94,4–95,7)\n95,2 (94,8–95,7)\n87,0 (82,9–91,4)\n\n\nColorretal — feminino\n55,0 (53,5–56,4)\n69,7 (65,7–73,4)\n66,5 (66,2–66,8)\n73,6 (72,6–74,7)\n71,8 (70,5–73,0)\n72,7 (71,6–73,8)\n71,4 (70,5–72,3)\n67,3 (62,3–72,7)\n\n\nColorretal — masculino\n50,9 (49,5–52,4)\n67,0 (62,8–70,7)\n64,5 (64,2–64,8)\n73,7 (72,7–74,8)\n67,0 (65,8–68,3)\n71,1 (70,0–72,2)\n69,6 (68,7–70,5)\n70,2 (65,1–75,7)\n\n\nPulmão — feminino\n14,7 (13,3–16,1)\n41,1 (36,0–46,0)\n34,1 (33,8–34,3)\n31,3 (30,3–32,4)\n26,1 (24,5–27,8)\n33,2 (31,9–34,5)\n32,7 (31,5–33,8)\n31,4 (26,2–37,6)\n\n\nPulmão — masculino\n10,4 (9,4–11,5)\n28,1 (23,9–32,5)\n24,9 (24,7–25,2)\n24,3 (23,2–25,5)\n17,4 (16,1–18,7)\n26,3 (25,0–27,6)\n24,8 (23,6–26,1)\n24,8 (19,9–31,0)\nA Figura 5.2 resume a posição de cada setor brasileiro em relação à média simples dos seis países de alta renda.\nFigura 5.2: Diferença (pontos percentuais) entre a sobrevida líquida em 5 anos de cada setor brasileiro e a média dos seis países de alta renda, por câncer e sexo. A faixa cinza indica a amplitude (mínimo a máximo) entre os países de alta renda.",
+    "crumbs": [
+      "Resultados",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Brasil e países de alta renda</span>"
+    ]
+  },
+  {
+    "objectID": "resultados-paises.html#resultados-por-câncer",
+    "href": "resultados-paises.html#resultados-por-câncer",
+    "title": "5  Brasil e países de alta renda",
+    "section": "5.2 Resultados por câncer",
+    "text": "5.2 Resultados por câncer\n\n5.2.1 Mama (feminino)\nNos países de alta renda, a sobrevida líquida em 5 anos variou de 89,3% (Islândia) a 92,7% (Suécia). A sobrevida das pacientes do SUS (77,4%) está cerca de 14 p.p. abaixo da média desses países, distância compatível com a maior proporção de diagnósticos em estádios III e IV. A das pacientes do setor privado (97,1%) é superior à de todos os países de referência — valor provavelmente superestimado, como discutido no Capítulo 6.\n\n\n5.2.2 Colo do útero\nNos países de alta renda, os valores variaram de 67,7% (Finlândia) a 77,4% (Noruega). O SUS (49,1%) está cerca de 24 p.p. abaixo da média — a maior distância entre os cânceres analisados —, enquanto o setor privado (67,2%) se situa no limite inferior da faixa internacional, com intervalo de confiança amplo pelo menor número de casos.\n\n\n5.2.3 Próstata\nNos países de alta renda, a sobrevida variou de 87,0% (Islândia) a 98,2% (EUA). É o câncer em que o SUS (87,3%) mais se aproxima dos países de referência, situando-se próximo ao limite inferior da faixa. O setor privado (97,3%) está no limite superior, próximo aos Estados Unidos. Neste câncer, as comparações são fortemente influenciadas pela intensidade do rastreamento com PSA, que antecipa o diagnóstico de tumores indolentes e eleva a sobrevida aparente.\n\n\n5.2.4 Colorretal\nPara o sexo feminino, os países de alta renda variaram de 66,5% (EUA) a 73,6% (Dinamarca); para o masculino, de 64,5% (EUA) a 73,7% (Dinamarca). O SUS está 16 p.p. (mulheres) e 18 p.p. (homens) abaixo da média internacional (55,0% e 50,9%). O setor privado (69,7% e 67,0%) se situa dentro da faixa dos países de alta renda.\n\n\n5.2.5 Pulmão\nPara mulheres, os países de alta renda variaram de 26,1% (Finlândia) a 34,1% (EUA); para homens, de 17,4% (Finlândia) a 26,3% (Noruega). O SUS apresenta a menor sobrevida entre todos os grupos comparados (14,7% nas mulheres e 10,4% nos homens). O setor privado (41,1% e 28,1%) supera todos os países de referência — resultado que deve ser lido à luz da maior proporção de casos em estádio inicial no setor privado de São Paulo e da possível superestimação da sobrevida líquida em populações de maior nível socioeconômico.",
+    "crumbs": [
+      "Resultados",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Brasil e países de alta renda</span>"
+    ]
+  },
+  {
+    "objectID": "resultados-paises.html#síntese",
+    "href": "resultados-paises.html#síntese",
+    "title": "5  Brasil e países de alta renda",
+    "section": "Síntese",
+    "text": "Síntese\n\nO SUS está abaixo dos países de alta renda em mama, colo do útero, colorretal e pulmão, com distâncias de 13 a 24 p.p. em relação à média internacional; na próstata, aproxima-se do limite inferior da faixa internacional.\nO setor privado de São Paulo apresenta sobrevida semelhante ou superior à dos países de alta renda em todos os cânceres, exceto colo do útero, em que fica no limite inferior.\nA desigualdade interna (SUS vs. privado) é da mesma ordem de grandeza que a distância entre o SUS e os países de alta renda: o patamar internacional é alcançado por uma parcela da população brasileira, mas não pela maioria atendida pelo SUS.",
+    "crumbs": [
+      "Resultados",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Brasil e países de alta renda</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html",
+    "href": "limitacoes.html",
+    "title": "6  Limitações",
+    "section": "",
+    "text": "6.1 Base hospitalar e representatividade\nOs resultados deste relatório devem ser interpretados à luz das limitações a seguir, organizadas da mais para a menos relevante para a conclusão principal.\nO RHC é um registro de base hospitalar: inclui os pacientes atendidos nos hospitais que notificam à FOSP, e não todos os casos de câncer da população. Os resultados refletem, portanto, a sobrevida dos pacientes atendidos nesses hospitais, e não necessariamente a de toda a população de São Paulo ou do Brasil. Em particular, os hospitais privados que notificam ao RHC podem não ser representativos do conjunto do setor privado, e o estado de São Paulo concentra uma oferta de serviços oncológicos superior à média nacional. As estatísticas internacionais, por outro lado, são de base populacional.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html#classificação-do-setor-de-atendimento",
+    "href": "limitacoes.html#classificação-do-setor-de-atendimento",
+    "title": "6  Limitações",
+    "section": "6.2 Classificação do setor de atendimento",
+    "text": "6.2 Classificação do setor de atendimento\nO setor foi definido pela categoria de atendimento registrada no RHC, que se refere ao primeiro atendimento no hospital notificante. Pacientes que iniciam o cuidado no setor privado e migram para o SUS (por exemplo, para acesso a tratamentos de alto custo), ou o contrário, ficam classificados apenas pela categoria registrada. Essa classificação imperfeita tende a atenuar as diferenças entre os grupos.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html#completude-do-seguimento",
+    "href": "limitacoes.html#completude-do-seguimento",
+    "title": "6  Limitações",
+    "section": "6.3 Completude do seguimento",
+    "text": "6.3 Completude do seguimento\nO seguimento no RHC depende da busca ativa e passiva de informações pelos hospitais, e óbitos ocorridos fora do hospital podem não ser captados. Se a captação de óbitos for incompleta, a sobrevida é superestimada. Na coorte da sobrevida líquida, 18,0% dos pacientes do SUS e 15,6% do setor privado foram censurados vivos antes de completar 5 anos de seguimento; a mediana de seguimento (Kaplan-Meier reverso) foi de 77 meses no SUS e 87 meses no setor privado (Tabela 6.1). A proporção de censuras precoces é semelhante entre os setores, o que sugere que diferenças de completude do seguimento não explicam a desigualdade observada. Ainda assim, o pareamento (linkage) do RHC com o Sistema de Informações sobre Mortalidade (SIM) seria a forma mais robusta de validar a situação vital.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html#tábuas-de-mortalidade-e-mortalidade-por-outras-causas",
+    "href": "limitacoes.html#tábuas-de-mortalidade-e-mortalidade-por-outras-causas",
+    "title": "6  Limitações",
+    "section": "6.4 Tábuas de mortalidade e mortalidade por outras causas",
+    "text": "6.4 Tábuas de mortalidade e mortalidade por outras causas\nA sobrevida líquida assume que a mortalidade por outras causas dos pacientes é igual à da população geral de mesma idade, sexo e ano. Três aspectos dessa hipótese merecem atenção:\n\nNível socioeconômico. Pacientes do setor privado têm escolaridade muito mais alta e, provavelmente, menor mortalidade por outras causas do que a média da população. Como foi usada a mesma tábua (população geral) para os dois setores, a sobrevida líquida do setor privado tende a ser superestimada e a do SUS, possivelmente, subestimada (1). Estimativas acima de 100% no setor privado em estádios iniciais (Figura 4.8) e a sobrevida em câncer de mama superior à de todos os países de referência são indícios desse viés. Parte da diferença entre os setores pode, portanto, refletir diferenças de mortalidade geral, e não apenas de mortalidade pelo câncer. O SEER, por exemplo, usa tábuas ajustadas por nível socioeconômico. Tábuas por escolaridade ou por município de residência permitiriam uma análise de sensibilidade.\nAbrangência geográfica. Foram usadas tábuas nacionais, e não do estado de São Paulo, cuja mortalidade geral é inferior à média do país. Isso superestima a mortalidade esperada e, portanto, a sobrevida líquida dos dois setores, o que afeta principalmente a comparação internacional.\nPeríodo coberto. As tábuas disponíveis cobrem 2017-2020, enquanto o seguimento se estende de 2015 a 2026. Na análise de sensibilidade com extensão explícita das tábuas (Seção A.7), as estimativas variaram no máximo 2,4 p.p., sem alterar nenhuma conclusão. As tábuas também podem não refletir integralmente o excesso de mortalidade da pandemia de covid-19 em 2020-2021, o que levaria a atribuir ao câncer parte das mortes por covid-19 — efeito que atinge os dois setores.\n\nA faixa etária aberta da tábua (80 anos ou mais) aplica uma única taxa de mortalidade a pacientes de 80 a 89 anos, o que é uma aproximação.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html#estadiamento",
+    "href": "limitacoes.html#estadiamento",
+    "title": "6  Limitações",
+    "section": "6.5 Estadiamento",
+    "text": "6.5 Estadiamento\nForam excluídos os casos sem estádio definido (X, Y ou sem informação), que representaram 4,7% dos casos do SUS e 6,3% do setor privado (Tabela A.3). Se esses casos tiverem prognóstico diferente dos estadiados, as estimativas podem ser afetadas. Além disso, o estádio registrado é o clínico agrupado, que pode diferir do patológico, e a análise por estádio não foi padronizada por idade.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html#comparabilidade-internacional",
+    "href": "limitacoes.html#comparabilidade-internacional",
+    "title": "6  Limitações",
+    "section": "6.6 Comparabilidade internacional",
+    "text": "6.6 Comparabilidade internacional\n\nMétodo: as estimativas do SEER são de sobrevida relativa não padronizada por idade, e não de sobrevida líquida padronizada; para o mesmo conjunto de pacientes, as duas medidas tendem a ser próximas, mas não idênticas.\nPeríodo: SEER 2016-2022 vs. 2015-2019 no Brasil e no Nordcan.\nPróstata: no Brasil, foram excluídos homens com 80 anos ou mais e utilizado um esquema de pesos adaptado, diferente do ICSS padrão usado pelo Nordcan. Além disso, a sobrevida no câncer de próstata é muito sensível à intensidade do rastreamento com PSA em cada país.\nEstádio 0: tumores in situ foram excluídos no Brasil, como nas estatísticas internacionais de tumores invasivos.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "limitacoes.html#tamanho-amostral-e-confundimento",
+    "href": "limitacoes.html#tamanho-amostral-e-confundimento",
+    "title": "6  Limitações",
+    "section": "6.7 Tamanho amostral e confundimento",
+    "text": "6.7 Tamanho amostral e confundimento\nO setor privado tem número de casos bem menor, o que resulta em intervalos de confiança mais amplos, especialmente no câncer de colo do útero. Por fim, trata-se de um estudo descritivo: as diferenças observadas não foram ajustadas por comorbidades, tipo histológico, tratamento recebido, tempo até o tratamento ou condições socioeconômicas individuais, e não devem ser interpretadas como o efeito causal do setor de atendimento.\n\n\n\n\nTabela 6.1: Seguimento na coorte da sobrevida líquida, por setor e câncer.\n\n\n\n\n\n\n\n\n\nCâncer\nPacientes\nÓbitos em 5 anos\nCensurados vivos antes de 5 anos\n%\nMediana de seguimento dos vivos (meses)\n\n\n\n\nPúblico\n\n\nMama\n35.022\n9.083\n8.227\n23,5%\n71\n\n\nColo do útero\n6.911\n3.299\n1.130\n16,4%\n72\n\n\nPróstata\n26.824\n5.242\n5.535\n20,6%\n76\n\n\nColorretal\n20.400\n10.208\n2.741\n13,4%\n73\n\n\nPulmão\n11.699\n10.272\n535\n4,6%\n62\n\n\nPrivado\n\n\nMama\n6.386\n693\n1.079\n16,9%\n83\n\n\nColo do útero\n436\n107\n92\n21,1%\n81\n\n\nPróstata\n4.443\n404\n799\n18,0%\n89\n\n\nColorretal\n2.726\n938\n362\n13,3%\n83\n\n\nPulmão\n1.463\n1.003\n75\n5,1%\n82\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n1. Ellis L, Coleman MP, Rachet B. The impact of life tables adjusted for smoking on the socio-economic difference in net survival for laryngeal and lung cancer. British Journal of Cancer. 2014;111(1):195–202. doi:10.1038/bjc.2014.217",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Limitações</span>"
+    ]
+  },
+  {
+    "objectID": "referencias.html",
+    "href": "referencias.html",
+    "title": "Referências",
+    "section": "",
+    "text": "1. Pohar Perme M, Stare J, Estève J. On estimation\nin relative survival. Biometrics. 2012;68(1):113–20. doi:10.1111/j.1541-0420.2011.01640.x\n\n\n2. Pohar Perme M, Estève J, Rachet B. Analysing\npopulation-based cancer survival – settling the controversies. BMC\nCancer. 2016;16:933. doi:10.1186/s12885-016-2967-9\n\n\n3. Rutherford MJ, Dickman PW, Lambert PC.\nComparison of methods for calculating relative survival in\npopulation-based studies. Cancer Epidemiology. 2012;36(1):16–21. doi:10.1016/j.canep.2011.05.010\n\n\n4. Corazziari I, Quinn M, Capocaccia R. Standard\ncancer patient population for age standardising survival ratios.\nEuropean Journal of Cancer. 2004;40(15):2307–16. doi:10.1016/j.ejca.2004.07.002\n\n\n5. Allemani C, Matsuda T, Di\nCarlo V, et al. Global surveillance of trends in cancer survival\n2000-14 (CONCORD-3): Analysis of individual records for 37\n513 025 patients diagnosed with one of 18 cancers from 322\npopulation-based registries in 71 countries. The Lancet.\n2018;391(10125):1023–75. doi:10.1016/S0140-6736(17)33326-3\n\n\n6. Engholm G, Ferlay J,\nChristensen N, et al. NORDCAN – a\nNordic tool for cancer information, planning, quality\ncontrol and research. Acta Oncologica. 2010;49(5):725–36. doi:10.3109/02841861003782017\n\n\n7. Association of the Nordic Cancer Registries.\nNORDCAN 2.0: Cancer survival in the nordic countries –\nsurvival tables, 2015-2019. https://nordcan.iarc.fr/.\n\n\n8. Surveillance Research Program, National Cancer\nInstitute. SEER*Explorer: An interactive website for\nSEER cancer statistics – 5-year relative survival,\n2016-2022, SEER 21. https://seer.cancer.gov/statistics-network/explorer/.\n\n\n9. Ellis L, Coleman MP, Rachet B. The impact of\nlife tables adjusted for smoking on the socio-economic difference in net\nsurvival for laryngeal and lung cancer. British Journal of Cancer.\n2014;111(1):195–202. doi:10.1038/bjc.2014.217\n\n\n10. Instituto Brasileiro de Geografia e\nEstatística. Tábuas completas de mortalidade para o brasil: 2017, 2018,\n2019 e 2020. Rio de Janeiro: https://ftp.ibge.gov.br/Tabuas_Completas_de_Mortalidade/;\nIBGE.\n\n\n11. Fundação Oncocentro de São Paulo. Registro\nhospitalar de câncer do estado de são paulo: Base de dados 2000-2025\n(versão abril de 2026). São Paulo: https://fosp.saude.sp.gov.br/.\n\n\n12. Instituto Nacional de Câncer. Estimativa 2023:\nIncidência de câncer no Brasil. Rio de Janeiro: INCA;\n2022.\n\n\n13. R\nCore Team. R: A language and environment for statistical computing\n[Internet]. Vienna, Austria: R Foundation for Statistical Computing;\n2025. Available from: https://www.R-project.org/\n\n\n14. Miettinen J, Rantanen M, Seppä K. popEpi: Functions for epidemiological analysis\nusing population data [Internet]. Available from: https://CRAN.R-project.org/package=popEpi\n\n\n15. Carstensen B, Plummer M, Laara E, Hills M.\nEpi: A package for statistical analysis in epidemiology\n[Internet]. Available from: https://CRAN.R-project.org/package=Epi\n\n\n16. Therneau TM. A package for survival analysis in\nR [Internet]. Available from: https://CRAN.R-project.org/package=survival",
+    "crumbs": [
+      "Referências"
+    ]
+  },
+  {
+    "objectID": "anexo.html",
+    "href": "anexo.html",
+    "title": "Apêndice A — Anexo",
+    "section": "",
+    "text": "A.1 Curvas de Kaplan-Meier por câncer\nAs figuras a seguir mostram as curvas de sobrevida global e câncer-específica (estádios I-IV) por setor de atendimento, com o valor-p do teste de log-rank.\nFigura A.1: Sobrevida global (Kaplan-Meier) por câncer e setor de atendimento, estádios I-IV. Linha pontilhada: 60 meses.\nFigura A.2: Sobrevida câncer-específica (Kaplan-Meier) por câncer e setor de atendimento, estádios I-IV. Linha pontilhada: 60 meses.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#sec-anexo-km-estadio",
+    "href": "anexo.html#sec-anexo-km-estadio",
+    "title": "Apêndice A — Anexo",
+    "section": "A.2 Curvas de Kaplan-Meier por câncer e estádio",
+    "text": "A.2 Curvas de Kaplan-Meier por câncer e estádio\nAs figuras a seguir mostram, para cada câncer, as curvas de sobrevida global e câncer-específica por setor de atendimento: todos os estádios (0-IV), estádios I-IV e cada estádio separadamente, com o valor-p do teste de log-rank.\n\nA.2.1 Mama\n\n\n\n\n\nFigura A.3: Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — mama. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigura A.4: Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — mama. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\nA.2.2 Colo do útero\n\n\n\n\n\nFigura A.5: Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — colo do útero. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigura A.6: Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — colo do útero. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\nA.2.3 Próstata\n\n\n\n\n\nFigura A.7: Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — próstata. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigura A.8: Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — próstata. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\nA.2.4 Colorretal\n\n\n\n\n\nFigura A.9: Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — colorretal. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigura A.10: Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — colorretal. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\nA.2.5 Pulmão\n\n\n\n\n\nFigura A.11: Sobrevida global (Kaplan-Meier) por estádio e setor de atendimento — pulmão. Linha pontilhada: 60 meses.\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigura A.12: Sobrevida câncer-específica (Kaplan-Meier) por estádio e setor de atendimento — pulmão. Linha pontilhada: 60 meses.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#sobrevida-em-5-anos-incluindo-o-estádio-0",
+    "href": "anexo.html#sobrevida-em-5-anos-incluindo-o-estádio-0",
+    "title": "Apêndice A — Anexo",
+    "section": "A.3 Sobrevida em 5 anos incluindo o estádio 0",
+    "text": "A.3 Sobrevida em 5 anos incluindo o estádio 0\n\n\n\n\nTabela A.1: Sobrevida global e câncer-específica em 5 anos (Kaplan-Meier, IC 95%), todos os estádios (0-IV).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCâncer\n\nGlobal\n\n\nCâncer-específica\n\n\n\nPúblico\nPrivado\nPúblico\nPrivado\n\n\n\n\nMama\n72,7% (72,2–73,2)\n89,6% (88,9–90,3)\n81,6% (81,2–82,0)\n95,1% (94,6–95,6)\n\n\nColo do útero\n63,3% (62,2–64,3)\n88,2% (86,2–90,3)\n72,1% (71,1–73,1)\n93,2% (91,6–94,8)\n\n\nPróstata\n76,2% (75,7–76,7)\n88,1% (87,2–89,1)\n88,8% (88,4–89,2)\n96,5% (95,9–97,1)\n\n\nColorretal\n47,4% (46,7–48,1)\n64,0% (62,2–65,9)\n59,6% (58,8–60,3)\n77,0% (75,4–78,7)\n\n\nPulmão\n10,2% (9,6–10,8)\n30,4% (28,1–32,9)\n16,6% (15,8–17,4)\n44,4% (41,8–47,3)",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#sobrevida-em-5-anos-por-estádio",
+    "href": "anexo.html#sobrevida-em-5-anos-por-estádio",
+    "title": "Apêndice A — Anexo",
+    "section": "A.4 Sobrevida em 5 anos por estádio",
+    "text": "A.4 Sobrevida em 5 anos por estádio\n\n\n\n\nTabela A.2: Sobrevida global e câncer-específica em 5 anos (Kaplan-Meier, %) e sobrevida líquida em 5 anos (Pohar-Perme não padronizada, %), por câncer, estádio e setor.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nEstádio\n\nGlobal\n\n\nCâncer-específica\n\n\nLíquida\n\n\n\nPúblico\nPrivado\nPúblico\nPrivado\nPúblico\nPrivado\n\n\n\n\nMama\n\n\n0\n92,7\n97,6\n98,7\n99,7\n—\n—\n\n\nI\n89,6\n95,6\n96,8\n99,4\n96,9\n103,3\n\n\nII\n83,7\n90,6\n91,7\n96,2\n89,7\n95,9\n\n\nIII\n63,7\n77,8\n75,0\n88,5\n67,9\n82,0\n\n\nIV\n20,7\n40,6\n27,4\n54,1\n22,6\n43,3\n\n\nColo do útero\n\n\n0\n93,7\n98,4\n98,9\n99,7\n—\n—\n\n\nI\n79,9\n91,8\n89,3\n96,9\n82,6\n91,9\n\n\nII\n61,7\n73,2\n72,0\n86,2\n65,3\n76,4\n\n\nIII\n39,7\n48,1\n50,5\n66,1\n41,8\n47,3\n\n\nIV\n12,4\n26,5\n16,9\n32,8\n13,5\n29,2\n\n\nPróstata\n\n\nI\n83,6\n84,0\n96,2\n97,2\n100,3\n99,9\n\n\nII\n83,7\n91,9\n95,5\n98,8\n100,1\n106,1\n\n\nIII\n81,6\n90,1\n92,7\n98,3\n97,3\n104,0\n\n\nIV\n40,7\n55,8\n55,0\n70,4\n50,8\n68,3\n\n\nColorretal\n\n\n0\n75,3\n87,4\n94,3\n95,8\n—\n—\n\n\nI\n71,4\n85,9\n86,7\n96,2\n81,6\n96,2\n\n\nII\n65,9\n77,4\n79,3\n89,3\n74,8\n88,5\n\n\nIII\n54,8\n69,4\n67,3\n82,5\n61,7\n77,3\n\n\nIV\n10,2\n21,2\n16,9\n34,8\n11,8\n23,3\n\n\nPulmão\n\n\n0\n58,2\n92,9\n75,0\n100,0\n—\n—\n\n\nI\n44,0\n67,9\n66,7\n86,0\n52,1\n78,7\n\n\nII\n27,0\n50,2\n40,2\n66,4\n31,2\n58,0\n\n\nIII\n11,1\n23,6\n18,9\n40,1\n12,9\n28,3\n\n\nIV\n3,0\n9,8\n5,3\n18,2\n3,5\n11,5",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#estádio-incluindo-casos-não-estadiados",
+    "href": "anexo.html#estádio-incluindo-casos-não-estadiados",
+    "title": "Apêndice A — Anexo",
+    "section": "A.5 Estádio, incluindo casos não estadiados",
+    "text": "A.5 Estádio, incluindo casos não estadiados\n\n\n\n\nTabela A.3: Distribuição do estádio clínico por câncer e setor, incluindo casos sem estádio definido (pacientes de 15 a 89 anos).\n\n\n\n\n\n\n\n\n\nEstádio\nSUS\nPrivado\n\n\n\n\nMama\n\n\n0\n2.732 (7,0%)\n1.239 (15,6%)\n\n\nI\n7.855 (20,3%)\n2.795 (35,3%)\n\n\nII\n12.964 (33,4%)\n2.251 (28,4%)\n\n\nIII\n9.716 (25,1%)\n994 (12,5%)\n\n\nIV\n4.492 (11,6%)\n348 (4,4%)\n\n\nX (não avaliado)\n555 (1,4%)\n229 (2,9%)\n\n\nY (não se aplica)\n462 (1,2%)\n72 (0,9%)\n\n\nColo do útero\n\n\n0\n5.527 (43,5%)\n761 (62,0%)\n\n\nI\n1.833 (14,4%)\n211 (17,2%)\n\n\nII\n1.642 (12,9%)\n116 (9,4%)\n\n\nIII\n1.961 (15,4%)\n64 (5,2%)\n\n\nIV\n1.479 (11,6%)\n46 (3,7%)\n\n\nX (não avaliado)\n164 (1,3%)\n14 (1,1%)\n\n\nY (não se aplica)\n92 (0,7%)\n16 (1,3%)\n\n\nPróstata\n\n\nI\n3.910 (12,9%)\n449 (9,0%)\n\n\nII\n14.996 (49,5%)\n3.077 (62,0%)\n\n\nIII\n5.204 (17,2%)\n828 (16,7%)\n\n\nIV\n4.738 (15,6%)\n345 (6,9%)\n\n\nX (não avaliado)\n1.244 (4,1%)\n187 (3,8%)\n\n\nY (não se aplica)\n214 (0,7%)\n80 (1,6%)\n\n\nColorretal\n\n\n0\n366 (1,7%)\n77 (2,4%)\n\n\nI\n2.420 (11,0%)\n580 (18,3%)\n\n\nII\n5.691 (25,8%)\n646 (20,4%)\n\n\nIII\n6.494 (29,4%)\n875 (27,6%)\n\n\nIV\n5.820 (26,3%)\n625 (19,7%)\n\n\nX (não avaliado)\n943 (4,3%)\n127 (4,0%)\n\n\nY (não se aplica)\n360 (1,6%)\n237 (7,5%)\n\n\nPulmão\n\n\n0\n23 (0,2%)\n15 (0,9%)\n\n\nI\n1.093 (8,3%)\n374 (21,9%)\n\n\nII\n759 (5,7%)\n104 (6,1%)\n\n\nIII\n2.565 (19,4%)\n229 (13,4%)\n\n\nIV\n7.300 (55,3%)\n757 (44,3%)\n\n\nX (não avaliado)\n663 (5,0%)\n122 (7,1%)\n\n\nY (não se aplica)\n798 (6,0%)\n108 (6,3%)",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#distribuição-etária-da-coorte-e-população-padrão",
+    "href": "anexo.html#distribuição-etária-da-coorte-e-população-padrão",
+    "title": "Apêndice A — Anexo",
+    "section": "A.6 Distribuição etária da coorte e população-padrão",
+    "text": "A.6 Distribuição etária da coorte e população-padrão\nA padronização por idade corrige diferenças na estrutura etária entre os grupos. A Figura A.13 compara a distribuição etária de cada grupo com os pesos da população-padrão.\n\n\n\n\n\nFigura A.13: Distribuição etária dos pacientes (coorte da sobrevida líquida) e pesos da população-padrão, por câncer.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#sec-anexo-sens",
+    "href": "anexo.html#sec-anexo-sens",
+    "title": "Apêndice A — Anexo",
+    "section": "A.7 Análise de sensibilidade: extensão das tábuas de mortalidade",
+    "text": "A.7 Análise de sensibilidade: extensão das tábuas de mortalidade\nNa análise principal, os anos sem tábua publicada utilizaram o tratamento padrão do pacote popEpi. Na análise de sensibilidade, as tábuas foram estendidas explicitamente: 2015 e 2016 receberam as taxas de 2017, e os anos posteriores a 2020 receberam as taxas de 2020.\n\n\n\n\nTabela A.4: Sobrevida líquida em 5 anos padronizada por idade: análise principal e com tábuas estendidas explicitamente.\n\n\n\n\n\n\n\n\n\nSetor\nAnálise principal\nTábuas estendidas\nDiferença (p.p.)\n\n\n\n\nMama\n\n\nPrivado\n97,2% (94,5–98,6)\n97,6% (94,9–98,9)\n0,4\n\n\nPúblico\n77,3% (76,4–78,3)\n77,2% (76,3–78,1)\n-0,1\n\n\nColo do útero\n\n\nPrivado\n67,2% (58,5–74,5)\n69,6% (61,6–76,3)\n2,4\n\n\nPúblico\n49,1% (47,5–50,7)\n48,5% (47,0–50,0)\n-0,6\n\n\nPróstata\n\n\nPrivado\n97,3% (94,8–98,6)\n97,5% (95,1–98,7)\n0,2\n\n\nPúblico\n87,3% (86,6–88,1)\n87,2% (86,5–87,9)\n-0,1\n\n\nColorretal\n\n\nPrivado\n68,3% (65,4–70,9)\n68,7% (66,0–71,3)\n0,4\n\n\nPúblico\n52,8% (51,8–53,9)\n52,1% (51,1–53,1)\n-0,8\n\n\nPulmão\n\n\nPrivado\n34,6% (31,3–37,9)\n34,4% (31,4–37,5)\n-0,1\n\n\nPúblico\n12,3% (11,5–13,2)\n11,9% (11,1–12,7)\n-0,4",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#distribuição-da-situação-vital",
+    "href": "anexo.html#distribuição-da-situação-vital",
+    "title": "Apêndice A — Anexo",
+    "section": "A.8 Distribuição da situação vital",
+    "text": "A.8 Distribuição da situação vital\n\n\n\n\nTabela A.5: Situação vital na última informação, todos os casos extraídos.\n\n\n\n\n\n\n\n\n\nÚltima informação\nCasos\n%\n\n\n\n\n1 - Vivo, com câncer\n17.356\n12,7%\n\n\n2 - Vivo, SOE\n65.348\n47,8%\n\n\n3 - Óbito por câncer\n34.985\n25,6%\n\n\n4 - Óbito por outras causas, SOE\n18.981\n13,9%",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#variáveis-do-rhc-utilizadas",
+    "href": "anexo.html#variáveis-do-rhc-utilizadas",
+    "title": "Apêndice A — Anexo",
+    "section": "A.9 Variáveis do RHC utilizadas",
+    "text": "A.9 Variáveis do RHC utilizadas\n\n\n\nTabela A.6: Variáveis do RHC/FOSP utilizadas na análise.\n\n\n\n\n\n\n\n\n\n\nVariável\nDescrição\nUso\n\n\n\n\nDTDIAG\nData do diagnóstico\nInício do seguimento; período de diagnóstico\n\n\nTOPOGRUP\nGrupo topográfico (CID-O-3)\nDefinição do tipo de câncer\n\n\nSEXO\nSexo (1 = masculino, 2 = feminino)\nDescrição; tábua de mortalidade\n\n\nIDADE\nIdade ao diagnóstico\nCritério de inclusão; padronização; tábua\n\n\nECGRUP\nEstádio clínico agrupado (0, I-IV, X, Y)\nEstadiamento; critério de inclusão\n\n\nULTINFO\nSituação na última informação (1-4)\nDefinição do evento\n\n\nDTULTINFO\nData da última informação\nFim do seguimento\n\n\nCATEATEND\nCategoria de atendimento ao diagnóstico (1 = convênio, 2 = SUS, 3 = particular)\nDefinição do setor\n\n\nESCOLARI\nEscolaridade\nDescrição",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  },
+  {
+    "objectID": "anexo.html#sec-anexo-scripts",
+    "href": "anexo.html#sec-anexo-scripts",
+    "title": "Apêndice A — Anexo",
+    "section": "A.10 Scripts e reprodutibilidade",
+    "text": "A.10 Scripts e reprodutibilidade\nA análise foi conduzida com os scripts abaixo, e este relatório reproduz integralmente a sua lógica no arquivo R/00_preparar_dados.R, executado automaticamente antes da renderização.\n\n\n\nTabela A.7: Scripts da análise.\n\n\n\n\n\n\n\n\n\n\nEtapa\nScript\nFunção\n\n\n\n\n1\nscripts/01_filtrar_rhc.R\nLê a base do RHC/FOSP e seleciona os casos de 2015-2019 dos cinco cânceres\n\n\n2\nscripts/02_tabua_mortalidade.R\nBaixa as tábuas completas de mortalidade do IBGE e calcula as taxas por idade, sexo e ano\n\n\n3\nscripts/03_sobr_liquida_ajustada_br.R\nEstima a sobrevida líquida padronizada (Pohar-Perme, ICSS) por setor, câncer e sexo\n\n\n4\nscripts/04_sobr_liquida_ajustada_paises.R\nIntegra as estimativas do SEER e do Nordcan e produz a comparação internacional\n\n\n5\nscripts/05_sociodemograficos_estadio.R\nDistribuições sociodemográficas e de estádio por setor\n\n\n6\nscripts/relatorio_SG.qmd, scripts/relatorio_SE.qmd\nCurvas e tabelas de sobrevida global e câncer-específica (Kaplan-Meier)\n\n\n\n\n\n\nResultados gerados em 06/12/2026 22:20 com R version 4.5.1 (2025-06-13 ucrt) e popEpi 0.5.0.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Anexo</span>"
+    ]
+  }
+]
